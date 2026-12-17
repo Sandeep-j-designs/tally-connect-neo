@@ -25,7 +25,7 @@ function driveHTML(st){
   const segs=parts?`<span class="nd-segs" role="img" aria-label="${parts.filter(Boolean).length} of 3 parts done">${parts.map((d,i)=>`<i class="${d?'d':i===parts.findIndex(x=>!x)?'n':''}"></i>`).join('')}</span>`:'';
   if(S.paused)return`<p class="nd-kick">${S.stopped?'Stopped':'Paused'}</p><p class="nd-now">${S.stopped?'I’ve stopped.':'You took over, so I’ve stopped.'} Nothing else will change in Tally until you say so.</p>
     <div class="nd-acts"><button class="btn" data-a="drvGo">Let Neo continue</button><button class="btn o" data-a="drvMine">I’ll finish it</button></div><button class="nd-link" data-a="drvChat">Open the chat</button>`;
-  if(q)return`<p class="nd-kick">Neo needs your yes</p><p class="nd-ask">${esc(q.ask)}</p>
+  if(q)return`<p class="nd-ask">${esc(q.ask)}</p>
     <div class="nd-acts"><button class="btn" data-a="grant" data-v="${q.key||q.id}">${q.yes}</button><button class="btn o" data-a="mode" data-v="manual">I’ll do it</button></div>`;
   return`<p class="nd-kick">Working in ${where} · step ${n} of 5</p><p class="nd-now">${esc(doing(st.say))}</p>${segs}
     <div class="nd-acts"><button class="btn o" data-a="drvStop">${ic('square',12)}Stop</button><span class="nd-hint">Or reach into Tally to take over</span></div>`;

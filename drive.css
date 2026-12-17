@@ -5,7 +5,7 @@
 .win.driven{outline:2px solid var(--p);outline-offset:3px}
 
 #drive{position:absolute;right:16px;bottom:56px;z-index:1400;width:340px;display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:start;
-  padding:16px 16px 14px 12px;background:#fff;border:1px solid var(--line);border-radius:var(--radius-card);box-shadow:0 12px 32px #21263c33;
+  padding:16px 16px 14px 12px;background:#fff;border:1px solid var(--line);border-radius:var(--radius-card);box-shadow:0 8px 24px #21263c29;
   font-family:var(--font);color:var(--fg);font-size:14px;line-height:20px;
   opacity:0;transform:translateY(var(--rise,8px));pointer-events:none;
   transition:opacity var(--dur-base) var(--ease-exit),transform var(--dur-base) var(--ease-exit)}

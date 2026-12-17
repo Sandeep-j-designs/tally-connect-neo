@@ -20,7 +20,7 @@
 .say{max-width:100%;text-wrap:pretty}.say+.say:not(.me){margin-top:-4px}
 .say.me{align-self:flex-end;max-width:82%;background:var(--sec);border-radius:8px;padding:8px 14px}
 .say.new{animation:rise .2s cubic-bezier(.23,1,.32,1)}@keyframes rise{from{opacity:0;transform:translateY(4px)}}
-.think{align-self:flex-start;color:transparent;background:linear-gradient(90deg,#8C8C94 35%,#D3D3D8 50%,#8C8C94 65%) 100%/300% 100%;background-clip:text;-webkit-background-clip:text;animation:shine 1.6s linear infinite}@keyframes shine{to{background-position:0 0}}
+.think{align-self:flex-start;color:var(--mut);animation:think 1.2s ease-in-out infinite}@keyframes think{50%{opacity:.55}}
 
 /* message box: one round button, mic when empty, send when typing */
 #ask{flex:none;margin-top:auto;padding:12px 16px 14px}

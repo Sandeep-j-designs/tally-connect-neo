@@ -104,7 +104,7 @@ body,#w-web,#ai,#sheet,#toast,#buddy,.bars s{font-family:var(--font)}
 
 /* dialogs and messages */
 .modal,#sheet{background:#21263c4d;backdrop-filter:none}
-.dlg{border-radius:var(--radius-card);border-color:var(--line);box-shadow:0 24px 60px #21263c2e}.dlg header{font-weight:600;color:var(--fg)}.close{border-radius:var(--rb)}
+.dlg{border-radius:var(--radius-card);border-color:var(--line);box-shadow:0 12px 32px #21263c1f}.dlg header{font-weight:600;color:var(--fg)}.close{border-radius:var(--rb)}
 #toast{background:var(--fg);border-radius:var(--radius-tile)}
 .dl{border-radius:var(--radius-list)}
 .grid .pal{width:96px;height:96px}
