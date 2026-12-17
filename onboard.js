@@ -80,7 +80,6 @@ function bringBack(o){                           // same question or step as bef
   const{dl,inst,man,...a}=o;S.ob={...newOb(),...a};Object.assign(S,{page:man?'setup':'welcome',manual:!!man,chatSetup:!man,mode:a.done&&!man?a.mode:null,downloaded:!!dl,installed:!!inst,install:inst?100:-1});
   if(inst)ticks(2);track(man?'Came back to manual setup':'Came back to the chat');
 }
-function resume(){if(FAST)return;try{const o=JSON.parse(localStorage.getItem(SAVE));if(o&&o.step>0){bringBack(o);render();}}catch(e){}}
 function nextQ(to){                               // a short pause, so the next question reads as a reply
   const o=S.ob,id=S.run,from=to-1;if(o.back>to)to=o.back;o.back=0;if(to>2)return finish(from);o.err={};o.text='';o.step=to;o.busy=true;keep();track(from?`Answered question ${from}`:'Account created');
   wait(550).then(()=>{if(id!==S.run||S.ob!==o)return;o.busy=false;Pal.react('happy',900);render();$('#askIn')?.focus({preventScroll:true});});

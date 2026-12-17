@@ -1,37 +1,29 @@
-/* Neo working in Tally (drive.js). AI Accountant steps back (leaving is quicker than coming back), Neo's panel slides in
+/* Neo working in Tally (drive.js). The browser drops to the taskbar (leaving is quicker than coming back), the card rises in
    after it, and the window Neo is working in gets a cobalt edge. Only transform and opacity move. */
 #w-web:not(.glide){transition:transform var(--dur-slow) var(--ease-enter),opacity var(--dur-slow) var(--ease-enter)}
-#w-web.away{transform:scale(.98);opacity:0;pointer-events:none;transition-duration:240ms;transition-timing-function:var(--ease-exit)}
+#w-web.away{transform:translateY(70%) scale(.6);opacity:0;pointer-events:none;transition-duration:240ms;transition-timing-function:var(--ease-exit)}
 .win.driven{outline:2px solid var(--p);outline-offset:3px}
 
-/* Neo's panel, docked right where the chat docks in Guide me, full height above the app switcher */
-#drive{position:absolute;top:0;right:0;bottom:56px;z-index:1400;width:380px;display:flex;flex-direction:column;gap:20px;
-  padding:20px 24px;overflow:auto;background:#fff;border-left:1px solid var(--line);
+#drive{position:absolute;right:16px;bottom:56px;z-index:1400;width:340px;display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:start;
+  padding:16px 16px 14px 12px;background:#fff;border:1px solid var(--line);border-radius:var(--radius-card);box-shadow:0 8px 24px #21263c29;
   font-family:var(--font);color:var(--fg);font-size:14px;line-height:20px;
-  opacity:0;transform:translateX(24px);pointer-events:none;
+  opacity:0;transform:translateY(var(--rise,8px));pointer-events:none;
   transition:opacity var(--dur-base) var(--ease-exit),transform var(--dur-base) var(--ease-exit)}
 #drive.on{opacity:1;transform:none;pointer-events:auto;
   transition:opacity var(--dur-slow) var(--ease-enter) 180ms,transform var(--dur-slow) var(--ease-enter) 180ms}
-.nd-top{display:flex;align-items:center;gap:12px;color:var(--p);font-size:14px;font-weight:600}
-.nd-face{width:96px;height:96px;flex:none}
+.nd-face{width:56px;height:56px}
 .nd-body{min-width:0;display:flex;flex-direction:column}
 .nd-kick{font-size:12px;line-height:16px;color:var(--mut)}
-.nd-now{margin-top:4px;font-size:16px;line-height:24px;font-weight:500;text-wrap:pretty}
-.nd-ask{font-size:18px;line-height:26px;font-weight:600;text-wrap:balance}
+.nd-now{margin-top:2px;font-weight:500;text-wrap:pretty}
+.nd-ask{margin-top:2px;font-size:16px;line-height:24px;font-weight:600;text-wrap:balance}
 .nd-segs{display:flex;gap:4px;margin-top:10px}
 .nd-segs i{flex:1;height:4px;border-radius:2px;background:var(--line-soft)}.nd-segs i.d{background:var(--p)}
 .nd-segs i.n{background:var(--sec);animation:nd-now 1.2s ease-in-out infinite}@keyframes nd-now{50%{opacity:.4}}
 .nd-acts{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
-#drive .btn{height:36px;padding:0 14px;border-radius:var(--rb);font-size:14px}
+#drive .btn{height:32px;padding:0 12px;border-radius:6px;font-size:14px}
 #drive .btn .ic{width:12px;height:12px}
 .nd-hint{flex-basis:100%;font-size:12px;line-height:16px;color:var(--mut)}
 .nd-link{align-self:flex-start;margin-top:8px;font-size:12px;line-height:16px;font-weight:500;color:var(--p);border-radius:4px;padding:2px 0}.nd-link:hover{text-decoration:underline}
 #drive button:focus-visible{outline:none;box-shadow:var(--focus)}
 
-
-.nd-did{margin-top:12px;padding-top:16px;border-top:1px solid var(--line)}
-.nd-did ol{display:flex;flex-direction:column;gap:6px;margin:8px 0 0;padding:0;list-style:none;color:var(--mut)}
-.nd-did li{display:flex;align-items:flex-start;gap:8px}.nd-did .ic{margin-top:3px;color:var(--ok)}
-.nd-back{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 4px;border-radius:var(--rb);color:var(--mut);font-size:14px;font-weight:500}
-.nd-back:hover{color:var(--fg)}
 @media(prefers-reduced-motion:reduce){#w-web:not(.glide),#w-web.away,#drive,#drive.on{transition:opacity var(--dur-fast) linear}#w-web.away,#drive{transform:none}.nd-segs i.n{animation:none}}

@@ -1,0 +1,33 @@
+/* The person's own computer: Windows 11 and Chrome in its light theme, so the prototype reads as the real thing.
+   These are other companies' looks (Microsoft, Google, Tally), copied as they are, not AI Accountant's design system. */
+.win{border-radius:8px;border:1px solid #0000002e;box-shadow:0 8px 32px #0000005c}
+.win.max{border-radius:0;border:0}
+.win.min{opacity:0;transform:translateY(60px) scale(.92);pointer-events:none;transition:opacity .16s ease-in,transform .16s ease-in}
+#w-web{border-radius:8px;font-family:var(--font)}
+
+/* Chrome: tab strip with the page's tab and the window buttons, then back, forward, reload and the address bar */
+#w-web .chrome{border-bottom:0;height:36px;padding:0 0 0 8px;gap:4px;align-items:flex-end;background:#dfe3e7;color:#1f1f1f;font:12px/16px "Segoe UI",system-ui,sans-serif}
+.ctab{position:relative;align-self:flex-end;display:flex;align-items:center;gap:8px;width:240px;height:30px;padding:0 8px 0 12px;border-radius:8px 8px 0 0;background:#fff;color:#1f1f1f}
+.ctab>span{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ctab>.ic{color:#474747}
+.cplus{align-self:center;display:flex;padding:6px;color:#474747}
+.ctool{flex:none;height:40px;display:flex;align-items:center;gap:8px;padding:0 10px 0 8px;background:#fff;border-bottom:1px solid #e3e3e3;color:#474747;font:14px/20px "Segoe UI",system-ui,sans-serif}
+.cnav{display:flex;gap:18px;padding:0 10px 0 6px}.cnav .ic:nth-child(2){color:#c4c7c5}
+.omni{flex:1;min-width:0;height:32px;display:flex;align-items:center;gap:10px;padding:0 14px;border-radius:16px;background:#f1f3f4}
+.omni>span{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#5f6368}.omni b{font-weight:400;color:#1f1f1f}
+.cprof{width:24px;height:24px;border-radius:50%;background:#3146b0;color:#fff;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;margin-left:4px}
+
+/* Windows 11 window buttons */
+.wctl{margin-left:auto;align-self:stretch;display:flex}
+.wctl button{width:46px;display:flex;align-items:center;justify-content:center;color:#1f1f1f;border-radius:0}
+.wctl button:hover{background:#0000000f}
+.wctl .x:hover,.tbar .wctl .x:hover{background:#c42b1c;color:#fff}
+.win:not(.max) .wctl button:last-child{border-top-right-radius:7px}
+#w-web .wctl button{height:36px}
+.tbar{height:32px;padding:0 0 0 12px;gap:10px;background:#fff;color:#1f1f1f;font:12px/16px "Segoe UI",system-ui,sans-serif;border-bottom:1px solid #ececec}
+.tbar .wctl .x{margin:0;width:46px;height:auto}
+.wico{width:16px;height:16px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:3px;font-style:normal;font-weight:700;font-size:11px}
+.wico img{width:14px;height:14px}
+.wico.tally{background:#1d3f7c;color:#f7c531}
+
+@media(prefers-reduced-motion:reduce){.win.min{transition:none}}

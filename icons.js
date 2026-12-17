@@ -5,3 +5,5 @@ Object.assign(ICONS,{'mail':'<path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/>
 ICONS.star='<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/>';
 ICONS.minus='<path d="M5 12h14"/>';
 ICONS.square='<rect width="18" height="18" x="3" y="3" rx="2"/>';   // lucide square, Neo's Stop
+ICONS['ellipsis-vertical']='<circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/>';   // lucide, Chrome's menu
+ICONS.chrome='<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><line x1="21.17" x2="12" y1="8" y2="8"/><line x1="3.95" x2="8.54" y1="6.06" y2="14"/><line x1="10.88" x2="15.46" y1="21.94" y2="15.99"/>';   // lucide, the taskbar's browser

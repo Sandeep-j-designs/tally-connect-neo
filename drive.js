@@ -1,12 +1,12 @@
-/* "Do it for me" inside Tally: AI Accountant steps back, Tally gets the screen, and Neo stays in a panel on the right:
-   what it is doing now, a Stop button, its questions, and a pause the moment you reach into Tally.
+/* "Do it for me" inside Tally: the browser steps back to the taskbar, Tally gets the whole screen, and Neo stays in a small card
+   on top: what it is doing now, a Stop button, its questions, and a pause the moment you reach into Tally.
    When the Tally part is done the browser comes back with a list of what changed. "Guide me" keeps the side-by-side view.
    In the real product a web page cannot move the mouse in Tally; the connector does the clicking, so this card is the connector's. */
 const stepBack=(st=nextStep())=>!FAST&&S.mode==='auto'&&tallyJob(st)&&beside(st)&&!S.peek&&!S.bye&&$('#desk').clientWidth>900;
 
 /* Tally takes the desk, minus a lane on the right for the card */
 const besideSideBySide=besideBox;
-besideBox=function(k,W,H){return k!=='web'&&stepBack()?{w:W-404,h:H-16}:besideSideBySide(k,W,H);};
+besideBox=function(k,W,H){return k!=='web'&&stepBack()?{w:W-372,h:H-16}:besideSideBySide(k,W,H);};
 
 /* what Neo changed, in words the person can check later */
 const DID=[[/^Tally connectivity turned on/,()=>'Set “TallyPrime acts as” to Both'],[/^Port (\d+) filled in by assistant/,m=>`Typed port ${m[1]} in the connector`],
@@ -27,13 +27,12 @@ function driveHTML(st){
     <div class="nd-acts"><button class="btn" data-a="drvGo">Let Neo continue</button><button class="btn o" data-a="drvMine">I’ll finish it</button></div><button class="nd-link" data-a="drvChat">Open the chat</button>`;
   if(q)return`<p class="nd-ask">${esc(q.ask)}</p>
     <div class="nd-acts"><button class="btn" data-a="grant" data-v="${q.key||q.id}">${q.yes}</button><button class="btn o" data-a="mode" data-v="manual">I’ll do it</button></div>`;
-  const did=S.did&&S.did.length?`<div class="nd-did"><p class="nd-kick">Done so far</p><ol>${S.did.map(x=>`<li>${ic('check',14)}${esc(x)}</li>`).join('')}</ol></div>`:'';
   return`<p class="nd-kick">Working in ${where} · step ${n} of 5</p><p class="nd-now">${esc(st.id==='accept'?`Pressing Accept to keep port ${S.tally.port}`:doing(st.say))}</p>${segs}
-    <div class="nd-acts"><button class="btn o" data-a="drvStop">${ic('square',12)}Stop</button><span class="nd-hint">Or reach into Tally to take over</span></div>${did}`;
+    <div class="nd-acts"><button class="btn o" data-a="drvStop">${ic('square',12)}Stop</button><span class="nd-hint">Or reach into Tally to take over</span></div>`;
 }
 const card=Object.assign(document.createElement('div'),{id:'drive'});
 card.setAttribute('role','region');card.setAttribute('aria-label','Neo is working in Tally');
-card.innerHTML=`<div class="nd-top"><span class="nd-face">${palSVG()}</span><b>${NAME}</b></div><div class="nd-body" aria-live="polite"></div><button class="nd-back" data-a="open" data-v="web">${ic('arrow-left',14)}Back to AI Accountant</button>`;
+card.innerHTML=`<span class="nd-face">${palSVG()}</span><div class="nd-body" aria-live="polite"></div>`;
 $('#desk').append(card);card.inert=true;
 
 let wasJob=false,wasBack=false;
@@ -45,7 +44,7 @@ render=function(){
   if(wasJob&&!job&&S.did&&S.did.length){S.chat.push({t:'Here’s what I changed in Tally:',list:S.did});S.did=[];drawAI();}
   if(!job){S.peek=false;S.paused=S.stopped=false;}
   wasJob=job;
-  const web=$('#w-web');if(web){web.classList.toggle('away',back);web.inert=back;}   // out of sight is also out of reach for Tab
+  const web=$('#w-web');if(web){web.classList.toggle('away',back);web.inert=back||!!S.wins.web.min;}   // out of sight is also out of reach for Tab
   document.querySelectorAll('.win').forEach(w=>w.classList.toggle('driven',back&&!S.paused&&!asking()&&w.dataset.win===st.win));
   card.classList.toggle('on',back);card.inert=!back;card.classList.toggle('ask',back&&!!asking()&&!S.paused);
   if(back)setHTML(card.querySelector('.nd-body'),driveHTML(st));

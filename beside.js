@@ -8,9 +8,9 @@ const tallyShut=()=>S.mode&&!S.manual&&billsOn()&&!S.tally.running&&!S.hno;
 const topWin=()=>['tally','connector','installer'].filter(k=>S.wins[k].open&&$('#w-'+k)).sort((a,b)=>$('#w-'+b).style.zIndex-$('#w-'+a).style.zIndex)[0];
 /* where a window goes while the two are side by side */
 function besideBox(k,W,H){
-  const wide=W>900,cw=wide?380:W,ch=wide?H:Math.round(H*.5);   // Neo docks on the right, full height, as in V2
-  if(k==='web')return{left:wide?W-cw:0,top:wide?0:H-ch,width:cw,height:ch};
-  return{w:wide?W-cw-24:W-16,h:wide?H-16:H-ch-18};
+  const wide=W>900,cw=wide?408:W-16,ch=wide?H-16:Math.round(H*.5);
+  if(k==='web')return{left:wide?W-cw-8:8,top:wide?8:H-ch-6,width:cw,height:ch};
+  return{w:wide?W-cw-28:W-16,h:wide?H-16:H-ch-18};
 }
 /* Connect Tally Prime has three parts */
 const partsHTML=()=>{const t=S.tally,both=t.acts==='Both'&&t.seen&&!t.cfg;return rowsHTML([[t.running?'done':'doing','Open TallyPrime'],[t.running&&both?'done':t.running?'doing':'later','Turn on connectivity'],[t.running&&both?'doing':'later','Enter the port in the connector']]);};
