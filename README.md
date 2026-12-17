@@ -26,10 +26,10 @@ Best on a laptop in Chrome. To begin again, open the settings menu in the chat a
 ## Files
 
 - `index.html`: the flow. `views.js`: the screens. `onboard.js`: log in, sign up and the two questions.
-- `chat.js`: the one chat. `beside.js`: the browser and Tally side by side.
+- `chat.js`: the one chat. `beside.js`: the browser and Tally side by side. `drive.js`: in “Do it for me”, the browser steps back and Neo works in Tally from a small card (Stop, questions, take over by reaching into Tally), then lists what it changed.
 - `bill.js`, `bill_rules.py`, `live.js`: uploading and reading a bill.
 - `brain.js`, `commands.js`: what Neo says and understands. `voice.js`, `human-voice.js`: speaking and listening.
-- `character.js`: the cloud, its moods and the pointer.
+- `character.js`: Neo, its moods and the pointer. `neo.css`: Neo's rig. `v2.css`: AI Accountant V2's design system.
 
 To run it locally, serve this folder with `python3 -m http.server` and open it with `?live`. To run the whole flow by itself, add `?test=auto` or `?test=manual`.
 

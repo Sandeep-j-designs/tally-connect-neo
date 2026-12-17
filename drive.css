@@ -1,0 +1,29 @@
+/* Neo working in Tally (drive.js). The browser drops to the taskbar (leaving is quicker than coming back), the card rises in
+   after it, and the window Neo is working in gets a cobalt edge. Only transform and opacity move. */
+#w-web:not(.glide){transition:transform var(--dur-slow) var(--ease-enter),opacity var(--dur-slow) var(--ease-enter)}
+#w-web.away{transform:translateY(70%) scale(.6);opacity:0;pointer-events:none;transition-duration:240ms;transition-timing-function:var(--ease-exit)}
+.win.driven{outline:2px solid var(--p);outline-offset:3px}
+
+#drive{position:absolute;right:16px;bottom:56px;z-index:1400;width:340px;display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:start;
+  padding:16px 16px 14px 12px;background:#fff;border:1px solid var(--line);border-radius:var(--radius-card);box-shadow:0 12px 32px #21263c33;
+  font-family:var(--font);color:var(--fg);font-size:14px;line-height:20px;
+  opacity:0;transform:translateY(var(--rise,8px));pointer-events:none;
+  transition:opacity var(--dur-base) var(--ease-exit),transform var(--dur-base) var(--ease-exit)}
+#drive.on{opacity:1;transform:none;pointer-events:auto;
+  transition:opacity var(--dur-slow) var(--ease-enter) 180ms,transform var(--dur-slow) var(--ease-enter) 180ms}
+.nd-face{width:56px;height:56px}
+.nd-body{min-width:0;display:flex;flex-direction:column}
+.nd-kick{font-size:12px;line-height:16px;color:var(--mut)}
+.nd-now{margin-top:2px;font-weight:500;text-wrap:pretty}
+.nd-ask{margin-top:2px;font-size:16px;line-height:24px;font-weight:600;text-wrap:balance}
+.nd-segs{display:flex;gap:4px;margin-top:10px}
+.nd-segs i{flex:1;height:4px;border-radius:2px;background:var(--line-soft)}.nd-segs i.d{background:var(--p)}
+.nd-segs i.n{background:var(--sec);animation:nd-now 1.2s ease-in-out infinite}@keyframes nd-now{50%{opacity:.4}}
+.nd-acts{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+#drive .btn{height:32px;padding:0 12px;border-radius:6px;font-size:14px}
+#drive .btn .ic{width:12px;height:12px}
+.nd-hint{flex-basis:100%;font-size:12px;line-height:16px;color:var(--mut)}
+.nd-link{align-self:flex-start;margin-top:8px;font-size:12px;line-height:16px;font-weight:500;color:var(--p);border-radius:4px;padding:2px 0}.nd-link:hover{text-decoration:underline}
+#drive button:focus-visible{outline:none;box-shadow:var(--focus)}
+
+@media(prefers-reduced-motion:reduce){#w-web:not(.glide),#w-web.away,#drive,#drive.on{transition:opacity var(--dur-fast) linear}#w-web.away,#drive{transform:none}.nd-segs i.n{animation:none}}

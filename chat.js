@@ -35,6 +35,7 @@ function live(st){                                        // [key, small line, h
     return['sync'+(off?st.id:''),'',off?line(st):S.sync.paused?'The sync is paused':S.sync.phase<0?'Waiting for another sync to finish':STEPS[4][0],(off||S.sync.paused?'':`<p class="obt">${S.sync.phase<0?'Yours starts by itself after that.':'Keep Tally open. I’ll tell you here when it’s done.'}</p>`)+syncCard()];}
   if(st.done)return['done','',esc(st.say),billNote(st)];
   if(st.wait)return['w'+st.plan+st.say,'',esc(st.say),'<p class="say think">Working…</p>'];
+  if(auto&&!st.user&&S.paused)return['paused'+st.plan,'',S.stopped?'I’ve stopped':'You took over, so I’ve stopped','<p class="obt">Nothing else will change in Tally until you say so.</p>'+btns('<button class="btn" data-a="drvGo">Let Neo continue</button>','<button class="btn o" data-a="drvMine">I’ll finish it</button>')];
   if(auto&&!st.user)return['auto'+st.plan,'',AUTO[st.plan]||esc(st.say),'<p class="say think">Working…</p>'];
   return['m'+stepKey(st),'',esc(line(st)),billNote(st)||(st.target&&!st.user?btns('<button class="btn o" data-a="one">Do this for me</button>'):'')];
 }
@@ -50,7 +51,7 @@ function thread(st){
     add('q'+i+(now?'now':''),now?FACE()+(a?`<p class="obt oblead">${a}</p>`:'')+`<h2 class="obh">${q}</h2>`+qa+s.ui(o)
       :`<p class="obt">${a} ${q}</p>${qa}<div class="obsaid">${S.downloaded?'':`<button class="link" data-a="obBack" data-v="${i}" aria-label="Change answer: ${esc(s.said(o))}">Change</button>`}<div class="say me">${esc(s.said(o))}</div></div>`,now?'turn now':'turn');
   }
-  if(!asksNow())S.chat.forEach((m,i)=>add('c'+i,m.ok?`${ck('done',18)}<div><b>${esc(m.ok)}</b>${m.sub?`<small>${esc(m.sub)}</small>`:''}</div>`:`<div class="say ${m.me?'me':''}">${esc(m.t)}</div>`,m.ok?'did':'turn'));
+  if(!asksNow())S.chat.forEach((m,i)=>add('c'+i,m.ok?`${ck('done',18)}<div><b>${esc(m.ok)}</b>${m.sub?`<small>${esc(m.sub)}</small>`:''}</div>`:m.list?`<p class="obt">${esc(m.t)}</p>${rowsHTML(m.list.map(x=>['done',esc(x)]))}`:`<div class="say ${m.me?'me':''}">${esc(m.t)}</div>`,m.ok?'did':'turn'));
   if(!S.mode)return L;
   if(S.heard&&Voice.hands)add('heard',`<p class="mut sm">I heard “${esc(S.heard)}”, but that’s not something I can do.</p>`);
   if(S.confirm)add('cf','<div class="cf"><button class="btn" data-a="cYes">Yes</button><button class="btn o" data-a="cNo">No</button></div>');

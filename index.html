@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="beside.css">
 <link rel="stylesheet" href="neo.css">
 <link rel="stylesheet" href="v2.css">
+<link rel="stylesheet" href="drive.css">
 </head>
 <body>
 <div id="bar">
@@ -311,18 +312,18 @@ $('#mic').addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.r
 async function autopilot(){
   for(;;){
     await wait(350);
-    if(S.mode!=='auto')continue;
+    if(S.mode!=='auto'||S.paused)continue;
     const id=S.run,st=nextStep();
     if(st.user)continue;
     if(st.wait||st.done||(st.ask&&!S.grants[st.key||st.id])){if(S.wins.web.open)Buddy.hide();continue;}
     const el=targetEl(st);if(!el)continue;
     const g=el.dataset.g;
     const landed=await Buddy.drive(()=>$(`[data-g="${g}"]`),FAST);
-    if(!landed||id!==S.run||S.mode!=='auto')continue;
-    await wait(250);if(id!==S.run||S.mode!=='auto')continue;
+    if(!landed||id!==S.run||S.mode!=='auto'||S.paused)continue;
+    await wait(250);if(id!==S.run||S.mode!=='auto'||S.paused)continue;
     const now=targetEl(nextStep());if(!now||now.dataset.g!==g)continue;
     if(st.type&&g===st.target){
-      for(let i=1;i<=st.type.length;i++){await wait(130);if(id!==S.run)break;S.con.field=st.type.slice(0,i);S.con.tested=null;render();}
+      for(let i=1;i<=st.type.length;i++){await wait(130);if(id!==S.run||S.paused)break;S.con.field=st.type.slice(0,i);S.con.tested=null;render();}
       if(id===S.run)track('Port '+st.type+' filled in by assistant');
     } else now.click();
   }
@@ -361,6 +362,7 @@ if(FAST)document.head.insertAdjacentHTML('beforeend','<style>*{animation:none!im
 <script src="onboard.js"></script>
 <script src="chat.js"></script>
 <script src="beside.js"></script>
+<script src="drive.js"></script>
 <script>
 voiceActions();billActions();boot();resume();
 Human.check().then(()=>{if(Human.connected&&!FAST)Human.prepare(voiceLines());});
