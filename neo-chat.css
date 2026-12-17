@@ -11,6 +11,7 @@
 .nhd .pal{position:absolute;left:-11px;top:-1px;width:52px;height:52px}
 .nhd .neo-doodle{display:none}
 .nhd-st{font-weight:500;color:var(--mut)}.nhd-st.wait{color:var(--warn)}.nhd-st:empty{display:none}
+#ai:not(.full) .nhd-st{display:none}   /* the panel's own header already says it */
 
 /* prose */
 .obt,.full .obt,.say,.full .say{font-size:15px;line-height:1.6}
@@ -20,9 +21,7 @@ p.obh,.full p.obh,#ai:not(.full) p.obh{font-size:15px;line-height:1.6;font-weigh
 
 /* a question: V2's ask card */
 .nask{display:flex;flex-direction:column;gap:12px;padding:16px;border:1px solid var(--p);border-radius:var(--radius-list);background:#fff}
-.nask-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .nask h3.obh,.full .nask h3.obh,#ai:not(.full) .nask h3.obh{font-size:15px;line-height:22px;font-weight:600;letter-spacing:0;color:var(--fg)}
-.nask-h span{flex:none;font-size:13px;line-height:20px;color:var(--mut)}
 .nask .obq{gap:8px}
 .nask .btn,.full .nask .btn,#ai:not(.full) .nask .btn{height:36px;padding:0 14px;border-radius:var(--rb);font-size:14px}
 .nask .obo{gap:8px}
@@ -69,5 +68,5 @@ p.obh,.full p.obh,#ai:not(.full) p.obh{font-size:15px;line-height:1.6;font-weigh
 #mic.on{background:var(--p);border-color:var(--p);color:#fff}
 .chips button{height:32px;padding:0 12px;border:1px solid var(--line);border-radius:var(--rb);background:#fff;color:var(--mut);font-size:13.5px}
 .chips button:hover{background:#fff;border-color:var(--p);color:var(--p)}
-.hint{color:var(--mut2)}
+.hint{color:var(--mut2)}.hint:empty{display:none}
 @media(prefers-reduced-motion:reduce){.wlog summary>.ic:last-child{transition:none}}

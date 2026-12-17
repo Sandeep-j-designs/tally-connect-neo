@@ -18,11 +18,11 @@ const bar=p=>`<div class="prog"><i style="width:${p}%"></i></div>`;
 const btns=(...b)=>`<div class="obq">${b.join('')}</div>`;
 function syncCard(){
   const y=S.sync,off=!S.tally.running||!S.tally.company,p=Math.max(0,y.phase<0?0:y.pct),m=Math.min(100,Math.max(0,Math.round((p-10)/45*100))),v=Math.max(0,Math.round((p-55)/45*100)),s=(a,b)=>a>=100?'done':b?'doing':'later';
-  return rowsHTML([[s(p>10?100:0,y.phase>=0),'Getting ready'],[s(m,p>10),'Accounts, vendors and customers',m&&m<100?m+'%':''],[s(v,p>55),'Vouchers',v&&v<100?v+'%':'']])+bar(p)+btns(off?'':`<button class="btn o" data-a="pause">${y.paused?'Resume':'Pause'}</button>`,`<button class="btn o" data-a="cancelSync">Cancel sync</button>`);
+  return rowsHTML([[s(p>10?100:0,y.phase>=0),'Getting ready'],[s(m,p>10),'Accounts, vendors and customers'],[s(v,p>55),'Vouchers']])+bar(p)+btns(off?'':`<button class="btn o" data-a="pause">${y.paused?'Resume':'Pause'}</button>`,`<button class="btn o" data-a="cancelSync">Cancel sync</button>`);
 }
 function live(st){                                        // [key, small line, heading, body]
   const q=asking(),c=S.con,auto=S.mode==='auto';
-  if(st.id==='download')return['download','',STEPS[0][0],`<p class="obt">It’s a small app that links Tally to AI Accountant. I’ll confirm each step here.</p><p class="obs">${ic('lock-keyhole',14)}<span>Setup only reads your books. It never edits or deletes them.</span></p>${btns(`<button class="btn xl" data-a="download" data-g="download">${ic('download',16)}Download the connector</button>`)}`];
+  if(st.id==='download')return['download','',STEPS[0][0],`<p class="obt">It’s a small app that links Tally to AI Accountant. I’ll confirm each step here.</p><p class="obs">Setup only reads your books. It never edits or deletes them.</p>${btns(`<button class="btn xl" data-a="download" data-g="download">${ic('download',16)}Download the connector</button>`)}`];
   if(c.signing)return['login','',STEPS[1][0],`<p class="obt">I’m signing you in with this browser’s account, ${esc(myEmail())}.</p><p class="say think">Signing in…</p>`];
   if(st.plan===0&&S.downloaded){const i=S.install;
     return['install','',i>=0?'Installing the connector':'Open the file you just downloaded',
@@ -45,9 +45,9 @@ const FACE=()=>`<div class="nhd"><span class="obface">${palSVG()}</span><b>${NAM
 /* one Neo turn in V2's shape: what Neo says, then a card when there is something to answer or choose; buttons end the card */
 const OBQ=/<div class="obq">[\s\S]*?<\/div>/g;
 function neoTurn(lead,h,body){
-  const acts=(body.match(OBQ)||[]).join(''),rest=body.replace(OBQ,''),n=setupAt(),meta=S.mode&&n<5?`${n+1} of 5`:'';
+  const acts=(body.match(OBQ)||[]).join(''),rest=body.replace(OBQ,'');
   return FACE()+(lead?`<p class="obt oblead">${lead}</p>`:'')+(acts||/class="(obo|cocard|obf)"/.test(rest)
-    ?`<div class="nask"><div class="nask-h"><h3 class="obh">${h}</h3>${meta?`<span>${meta}</span>`:''}</div>${rest}${acts}</div>`:`<p class="obh">${h}</p>${rest}`);
+    ?`<div class="nask"><h3 class="obh">${h}</h3>${rest}${acts}</div>`:`<p class="obh">${h}</p>${rest}`);
 }
 /* finished steps fold into V2's one-line work log; it opens to show each step */
 const logHTML=items=>`<details class="wlog"><summary>${ic('circle-check',15)}<span>${items.length>1?`${items.length} steps done · `:''}${esc(items.at(-1).ok)}</span>${ic('chevron-right',14)}</summary><ol>${items.map(m=>`<li>${ic('check',14)}<span>${esc(m.ok)}${m.sub?`<small>${esc(m.sub)}</small>`:''}</span></li>`).join('')}</ol></details>`;
@@ -107,8 +107,8 @@ function mount(){                                         // the chat is a part 
 function drawAI(){
   const moved=mount(),st=nextStep(),at=setupAt(),names=STEPS.map(x=>x[0]),n=5;
   AI.dataset.menu=S.menu||'';AI.classList.toggle('asks',!S.mode||!S.installed)   /* who does the clicking matters only from Tally on */;
-  $('#progBtn').hidden=asksNow();
-  setHTML($('#progBtn'),`${ck(at>=n?'done':'doing',18)}<b>${at>=n?'Setup done':names[Math.max(0,at)]}</b><span>${Math.min(n,Math.max(0,at)+1)} of ${n}</span>${ic('chevron-down',14)}`);
+  $('#progBtn').hidden=asksNow()||at>=n;   // once setup is done, the progress has nothing left to say
+  setHTML($('#progBtn'),`<b>${at>=n?'Setup done':names[Math.max(0,at)]}</b><span>${Math.min(n,Math.max(0,at)+1)} of ${n}</span>${ic('chevron-down',14)}`);
   setHTML($('#progList'),names.map((t,i)=>`<li class="${i===at?'c':''}"${i===at?' aria-current="step"':''}>${ck(i<at?'done':i===at?'doing':'later',20)}${t}</li>`).join(''));
   setHTML($('#seg'),[['auto','Do it for me','I click, and ask before changing anything'],['manual','Guide me','I point, you click']].map(([v,l,d])=>`<button aria-pressed="${S.mode===v}" data-a="mode" data-v="${v}"><span>${l}<small>${d}</small></span>${S.mode===v?ic('check',15):''}</button>`).join(''));
   setHTML($('#modeBtn'),(S.mode==='auto'?'Do it for me':'Guide me')+ic('chevron-down',14));

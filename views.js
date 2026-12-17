@@ -65,19 +65,10 @@ function setupHTML(){
   </div></div>`;
 }
 /* sample figures, so the page looks the way it does after a real sync */
-function dashHTML(){
-  const pc=(v,up)=>`<span class="pc ${up?'up':''}">${v}</span> <span class="mut sm">vs Previous period</span>`,bars=[38,52,45,61,58,72];
-  return `<div class="dash"><p class="mut">${esc(bizName())}</p><h2 class="pt">Dashboard</h2><div class="tabs"><span class="on">Overview</span><span>Payables &amp; Receivables</span></div>
-  <div class="kpis"><div class="kpi"><span class="mut">Gross Profit</span><b>₹4.82 L</b>${pc('+6.4%',1)}<div class="bars">${bars.map((h,i)=>`<i style="height:${h}%"><s>${['Jul','Aug','Sep','Oct','Nov','Dec'][i]}</s></i>`).join('')}</div></div>
-  <div class="kpi"><span class="mut">Cash &amp; Bank Balance</span><b>₹7.15 L</b>${pc('-2.1%')}</div>
-  <div class="kpi"><span class="mut">P&amp;L Summary</span>${[['Revenue','18.40'],['Cost of Sales','13.58'],['Gross Profit','4.82'],['Indirect Income','0.12'],['Indirect Expense','2.96'],['Net Profit','1.98']].map(r=>`<p><span>${r[0]}</span><b>₹${r[1]} L</b></p>`).join('')}</div></div>
-  <div class="kpi" style="margin-top:16px;min-height:110px"><span class="row b" style="justify-content:flex-start">${ic('sparkles')}AI Insights <span class="badge">Beta</span></span><p class="mut" style="justify-content:center;border:0;padding-top:30px">No insights yet.</p></div></div>`;
-}
-const DASH_SIDE=[['Dashboard','layout-dashboard','dash'],['Voucher Desk','inbox','desk','New'],['Purchases','shopping-bag','','','Books'],['Sales','shopping-cart'],['Banking','landmark'],['Accounting','user-round-check'],['Inventory','file-stack'],['Sync Management','refresh-cw'],['GST','file-chart-column','','','Compliance'],['Tax & Compliance','file-check-2']];
 const SETUP_SIDE=[['AI Accountant','settings'],['GST','file'],['Tax & Compliance','file-check']];
 
 function webHTML(){
-  const page=S.page==='signup'||S.page==='login'?authHTML():S.page==='welcome'?welcomeHTML():S.page==='setup'?appShell(setupHTML(),SETUP_SIDE,0,'Set up Tally'):S.page==='bill'&&cur()?billHTML():S.page==='desk'?appShell(deskHTML(),DASH_SIDE,1,'Voucher Desk'):appShell(dashHTML(),DASH_SIDE,0,'Dashboard');
+  const page=S.page==='signup'||S.page==='login'?authHTML():S.page==='welcome'?welcomeHTML():S.page==='setup'?appShell(setupHTML(),SETUP_SIDE,0,'Set up Tally'):S.page==='bill'&&cur()?v2Shell(billHTML(),true):v2Shell(workbenchHTML(S.page==='desk'?'voucher':'module'));
   let over='';
   if(S.downloaded&&!S.installed&&S.install<0) over+=`<div class="dl"><div class="row" style="justify-content:flex-start"><span class="tile">${ic('file-text',20)}</span><div><div class="b">AI_Accountant_Connector.exe</div><div class="sm mut">12 MB · Done</div></div></div><button class="btn" style="margin-top:10px;width:100%" data-a="openFile" data-g="open-file">Open file</button></div>`;
   if(S.voucherModal){const bad=!(+S.vouchers>=100&&+S.vouchers<=5000);
@@ -85,8 +76,8 @@ function webHTML(){
     <div class="b" style="margin:14px 0 6px">Vouchers per request</div><input id="vou" type="number" value="${esc(S.vouchers)}" style="width:190px"><div class="mut sm" style="margin-top:6px">Enter a value from 100 to 5,000.</div>
     <div class="row" style="justify-content:flex-end;margin-top:18px"><button class="btn o" data-a="vBack">Back</button><button class="btn" id="vgo" data-a="startSync" data-g="web-start" ${bad?'disabled':''}>Connect and start sync</button></div></div></div></div>`;}
   if(S.upload)over+=uploadHTML();if(S.a2t)over+=a2tHTML();
-  const path={dash:'dashboard',desk:'voucher-desk',login:'login',signup:'sign-up',welcome:'welcome',bill:'voucher-desk/'+(cur()?cur().id:'')}[S.page]||'get-started',
-    title={dash:'Dashboard',desk:'Voucher Desk',login:'Log in',signup:'Sign up',welcome:'Set up',bill:'Review bill'}[S.page]||'Get started';
+  const path={dash:'workbench',desk:'workbench?view=vouchers',login:'login',signup:'sign-up',welcome:'welcome',bill:'vouchers/'+(cur()?cur().id:'')}[S.page]||'get-started',
+    title={dash:'Workbench',desk:'Workbench',login:'Log in',signup:'Sign up',welcome:'Set up',bill:'Review bill'}[S.page]||'Get started';
   return `<div class="tbar chrome"><span class="ctab"><img src="assets/aia-mark.png" alt="" width="16" height="16"><span>${title} · AI Accountant</span>${ic('x',12)}</span><span class="cplus" aria-hidden="true">${ic('plus',16)}</span>${winCtl('web','Chrome')}</div>
   <div class="ctool" aria-hidden="true"><span class="cnav">${ic('arrow-left',16)}${ic('arrow-right',16)}${ic('refresh-cw',15)}</span><span class="omni">${ic('sliders-horizontal',14)}<span><b>app.uat.korefi.io</b>/${path}</span>${ic('star',15)}</span><span class="cprof">${esc((S.ob.name||'A')[0].toUpperCase())}</span>${ic('ellipsis-vertical',16)}</div>
   <div style="flex:1;min-height:0;display:flex;flex-direction:column;position:relative">${page}${over}</div>`;

@@ -171,12 +171,12 @@ input:focus{box-shadow:0 0 0 2px var(--inp)}
 #buddy.near .body{opacity:.25}#buddy.near .bub{opacity:.5}
 .bub{position:absolute;width:max-content;max-width:250px;background:#fff;color:var(--fg);font-size:14px;font-weight:600;line-height:20px;border-radius:8px;padding:10px 14px;opacity:0;transform:scale(.95);transition:transform .2s cubic-bezier(.23,1,.32,1),opacity .15s;box-shadow:0 0 0 1px #21263c1f,0 6px 20px #0b173d33}.bub s{text-decoration:none;visibility:hidden}
 .bub.on{opacity:1;transform:none}.bub em{font-style:normal}.bub b{display:flex;gap:6px;flex-wrap:wrap}.bub b button{pointer-events:auto;background:var(--p);color:#fff;border-radius:6px;padding:5px 10px;margin-top:8px;font-size:12px;font-weight:600}.bub b button+button{background:#fff;color:var(--p);border:1px solid var(--inp)}
-.conf{position:fixed;top:35%;width:9px;height:14px;z-index:1900;pointer-events:none;animation:conf 2.2s ease-out both}@keyframes conf{20%{opacity:1}to{transform:translate(var(--x),60vh) rotate(var(--r));opacity:0}}
+
 .hi{display:flex;gap:16px;align-items:center;margin:16px 0 20px}.hi .pal{width:64px;height:64px;flex:none}.hi h2{font-size:20px;line-height:28px;text-wrap:balance}.hi p{margin-top:4px;font-size:14px}
 .tdots i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--p);margin-right:4px;animation:blink 1s infinite}.tdots i:nth-child(2){animation-delay:.2s}.tdots i:nth-child(3){animation-delay:.4s}
 #sheet{position:fixed;inset:0;background:#0007;z-index:2100;display:none;align-items:center;justify-content:center;padding:20px}#sheet .dlg{width:min(860px,100%);max-height:100%;overflow:auto}
 .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:18px 14px}.grid>div{text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}.grid .pal{width:84px;height:84px}
-@media(prefers-reduced-motion:reduce){#buddy .bob,.conf{animation:none!important}.now,.say.new,.dlg,.win,.pane,#mic.on{animation:none!important}#mic.on{outline:3px solid #3146b066}}
+@media(prefers-reduced-motion:reduce){#buddy .bob{animation:none!important}.now,.say.new,.dlg,.win,.pane,#mic.on{animation:none!important}#mic.on{outline:3px solid #3146b066}}
 #log{position:fixed;right:0;top:40px;bottom:0;width:380px;background:#fff;box-shadow:-8px 0 30px #0004;z-index:2000;padding:16px;overflow:auto;display:none}
 #log table{width:100%;border-collapse:collapse;margin-top:10px;font-size:12px}#log td{border-bottom:1px solid var(--line);padding:5px 4px;vertical-align:top}
 #toast{position:fixed;left:50%;bottom:52px;transform:translateX(-50%);background:#fff;border:1px solid var(--panel);box-shadow:0 8px 24px #0003;border-radius:8px;padding:10px 16px;z-index:1700;display:none;font-weight:600}

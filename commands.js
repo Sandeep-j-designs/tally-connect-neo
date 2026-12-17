@@ -16,13 +16,13 @@ const THINGS=[ // what people say, the control, what it is called, question to a
   [/^connect( inter ?test| (my |the )?company)?$/,'web-connect','Connect'],
   [/^(start|begin)( the)? sync$|^sync( now)?$/,'web-start','Connect and start sync',()=>`Start the sync with ${S.vouchers} vouchers per request?`],
   [/^(enter|finish|enter ai accountant)$/,'web-enter','Enter AI Accountant'],
-  [/^(voucher desk|voucher)$/,'side-desk|bill-back','Voucher Desk'],[/^dashboard$/,'side-dash|web-enter','Dashboard'],
+  [/^(workbench|voucher desk|voucher view|vouchers?)$/,'side-desk|v-view|bill-back','the Workbench'],[/^dashboard$/,'side-dash|web-enter','Dashboard'],
   [/^upload( documents?| a bill| bill| another( bill)?)?$/,'desk-upload','Upload Documents'],
   [/^add( the)?( vendor)?$/,'bill-vendor','Add',()=>`Add ${cur()?cur().vendor:'this vendor'} as a vendor?`],
   [/^approve( it| the bill| bill| and next)?$/,'bill-approve','Approve & Next',()=>{const d=cur(),b=d?checks(d).filter(c=>!c.ok).length:0;return b?`There ${b===1?'is 1 thing':'are '+b+' things'} to look at. Approve this bill anyway?`:'Approve this bill?';}],
   [/^(send( it)?|sync( it)?|push( it)?) to tally$/,'a2t-go|desk-sync','Sync',()=>'Send the approved bills to Tally?']];
 const APPS=[[/^(tally|tally ?prime)$/,'tally','TallyPrime'],[/^(the )?(connector|ai ?a connector|connector app)$/,'connector','the connector'],[/^(the )?(browser|web ?site|web ?app|chrome|setup( page)?|ai accountant)$/,'web','the browser']];
-const SAYLIST=[['Move around','“Open Tally”, “Open the connector”, “Go to the browser”'],['Click','“Click Settings”, “Choose Both”, “Test connection”, “Click Accept”'],['Fill in','“Type port 9090”, “Set vouchers to 500”'],['Sync','“Start sync”, “Pause sync”, “Resume sync”, “Cancel sync”'],['First bill','“Voucher Desk”, “Upload”, “Use a sample bill”, “Approve”, “Send it to Tally”'],['Let Neo do it','“Do this step”, “Do it for me”, “I’ll do it”, “Stop”'],['Ask','“What next?”, “What is a port?”, “Say that again”']];
+const SAYLIST=[['Move around','“Open Tally”, “Open the connector”, “Go to the browser”'],['Click','“Click Settings”, “Choose Both”, “Test connection”, “Click Accept”'],['Fill in','“Type port 9090”, “Set vouchers to 500”'],['Sync','“Start sync”, “Pause sync”, “Resume sync”, “Cancel sync”'],['First bill','“Workbench”, “Upload”, “Use a sample bill”, “Approve”, “Send it to Tally”'],['Let Neo do it','“Do this step”, “Do it for me”, “I’ll do it”, “Stop”'],['Ask','“What next?”, “What is a port?”, “Say that again”']];
 
 const visible=g=>g.split('|').map(x=>$(`[data-g="${x}"]`)).find(Boolean);
 const confirmThen=(text,fn)=>{S.confirm={text,fn};return text;};

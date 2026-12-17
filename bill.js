@@ -1,4 +1,4 @@
-/* First bill: Voucher Desk, upload, review, Sync to Tally. Screens mirror aiaccountant-app-main
+/* First bill: the Workbench, upload, review, Sync to Tally. Screens mirror aiaccountant-app-main
    (components/inbox, accounts-payable/tally/create-voucher, sync-management/initiate-sync-modal).
    The file is real: it comes from this computer and is read on this computer by ../bill-reader through serve.py. */
 const VENDORS=['City Electricals','Metro Couriers','Office Hub','Sample Stationers'];             // what a synced company would hold
@@ -45,7 +45,7 @@ function billStep(){
   const open=S.docs.filter(d=>d.status!=='failed'),next=open.find(d=>d.status==='review')&&(cur()&&cur().status==='review'?cur():open.find(d=>d.status==='review'));
   if(next){
     const d=next,k=d.id;
-    if(S.page!=='bill'||S.doc!==d.id)return S.page==='dash'?w('desk',8,'side-desk','Open Voucher Desk'):w('openbill',10,'row-'+d.id,'Open the bill',{k});
+    if(S.page!=='bill'||S.doc!==d.id)return S.page==='dash'?w('vview',8,'v-view','Switch to Voucher view'):S.page!=='desk'&&S.page!=='bill'?w('desk',8,'side-desk','Open the Workbench'):w('openbill',10,'row-'+d.id,'Open the bill',{k});
     const m=missing(d);
     if(d.vendor&&!known(d)&&S.typing!=='vendor')return w('vendor',10,'bill-vendor',`${d.vendor} isn’t in your Tally yet. Click Add.`,{k,key:'vendor'+k,ask:`${d.vendor} isn’t in your Tally yet. May I add it as a vendor?`,yes:'Add vendor'});
     if(m)return w('fill',10,'f-'+m[0],m[0]==='amount'?'I couldn’t find the amount. Please type it here.':`I couldn’t read ${m[1]}. Please fill it in here.`,{k:k+m[0],user:true});
@@ -61,14 +61,14 @@ function billStep(){
     }
     if(a&&a.state==='run')return{wait:true,plan:11,sending:true,say:'Sending it to Tally…'};
     if(a)return w('a2tgo',11,'a2t-go','Click Sync to Tally',g);
-    if(S.page!=='desk')return w('desk2',11,S.page==='bill'?'bill-back':'side-desk','Go back to Voucher Desk',g);
-    return w('a2t',11,'desk-sync','Approved! Now click Sync to send it to Tally.',g);
+    if(S.page!=='desk'&&S.page!=='dash')return w('desk2',11,S.page==='bill'?'bill-back':'side-desk','Go back to the Workbench',g);
+    return w('a2t',11,'desk-sync','Approved! Now click Sync to Tally to send it.',g);
   }
   if(S.a2t&&S.a2t.state==='run')return{wait:true,plan:11,sending:true,say:'Sending it to Tally…'};
   if(S.a2t)return w('a2tdone',11,'a2t-done','It’s in Tally. Click Done.');
   if(open.length)return{done:true,plan:12,say:open.length>1?`All ${open.length} bills are in Tally.`:'Your first bill is in Tally.'};
-  if(S.page==='desk'||S.page==='bill')return w('upload',8,'desk-upload',S.docs.length?'I couldn’t open that file. Try another one.':'Click Upload Documents');
-  return w('desk',8,'side-desk','You’re connected! Now let’s do your first bill. Open Voucher Desk.');
+  if(['dash','desk','bill'].includes(S.page))return w('upload',8,'desk-upload',S.docs.length?'I couldn’t open that file. Try another one.':'Click Upload documents');
+  return w('desk',8,'side-desk','You’re connected! Now let’s do your first bill. Open the Workbench.');
 }
 /* under the step, in Neo's panel */
 function billNote(st){
@@ -86,31 +86,18 @@ const stat=d=>`<span class="stat ${STAT[d.status][1]}">${d.status==='extracting'
 const SYN={'Not Synced':['cloud-off',''],'Sync In Progress':['cloud-upload','#FFA800'],Synced:['cloud','var(--p)']};
 const syn=d=>d.status==='approved'?`<span class="syn" style="color:${SYN[d.sync][1]||'var(--mut)'}" title="${d.sync}">${ic(SYN[d.sync][0])}</span>`:'—';
 const TABS=[['all','All',()=>1],['review','Needs Review',d=>d.status==='review'],['approved','Approved',d=>d.status==='approved'],['failed','Exceptions',d=>d.status==='failed']];
-function deskHTML(){
-  const rows=S.docs.filter(TABS.find(t=>t[0]===S.tab)[2]),ex=S.tab==='failed';
-  return`<div class="desk"><div class="row"><h2 class="pt">Voucher Desk</h2><span class="row"><button class="btn o" data-a="a2t" data-g="desk-sync">${ic('refresh-cw')}Sync</button><button class="btn" data-a="up" data-g="desk-upload">${ic('upload')}Upload Documents</button></span></div>
-  <div class="tabs">${TABS.map(t=>`<button class="${S.tab===t[0]?'on':''}" data-a="tabDesk" data-v="${t[0]}">${t[1]}<span class="cnt">${S.docs.filter(t[2]).length}</span></button>`).join('')}</div>
-  <div class="tbl"><div class="tool"><span class="srch">${ic('search',15)}Search</span><span class="flt">${ic('sliders-horizontal',14)}Filters</span></div>
-  ${rows.length?`<div class="scr"><table><thead><tr>${['File','Vendor','Voucher type','Status',ex?'Reason':'Amount','Sync Status','Source','User','Received'].map(h=>`<th class="${h==='Amount'?'r':''}">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(d=>`<tr>
-    <td><div class="fcell"><span class="fic ${d.pdf?'pdf':''}">${ic(d.pdf?'file-text':'image',18)}</span><div>${d.status==='failed'?`<span class="fn" title="${esc(d.name)}">${esc(d.name)}</span>`:`<button class="fn link2" data-a="openDoc" data-v="${d.id}" data-g="row-${d.id}" title="${esc(d.name)}">${esc(d.name)}</button>`}<span class="mut">${size(d.size)}</span></div></div></td>
-    <td><span class="cut">${esc(d.vendor||'—')}</span></td><td>${d.status==='review'||d.status==='approved'?'Purchase':'—'}</td><td>${stat(d)}</td>
-    <td class="${ex?'':'r'}">${ex?esc(d.err):sum(d).total>0?inr(sum(d).total):'—'}</td><td>${syn(d)}</td><td>Upload</td><td>You</td>
-    <td>${day(d.at)}<br><span class="mut">${d.at.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}</span></td></tr>`).join('')}</tbody></table></div>`
-  :`<div class="empty"><img src="assets/document-loader.svg" alt="" width="300"><div class="b">${S.docs.length?'No matching records':'No records yet'}</div><div class="mut">${S.docs.length?'Try another tab.':'Upload a bill to get started.'}</div></div>`}</div></div>`;
-}
 function uploadHTML(){
   const u=S.upload,f=u.files,n=f?f.filter(x=>x.done).length:0;
-  const body=!f?`<button class="drop" data-a="browse" data-g="drop" data-drop aria-label="Choose documents"><span class="dart" aria-hidden="true"><i></i><b>${ic('file-plus-2',28)}</b><em>${ic('upload',22)}</em></span><span class="dt"><b class="dh">Drag your documents here</b><span class="sm mut">or <span style="color:var(--p);font-weight:600">browse files ${ic('arrow-right',12)}</span></span></span>
-      <span class="fmt">${['PDF','JPG','PNG'].map(x=>`<i>${x}</i>`).join('')}<span>Up to 50 MB per file · 500 MB total</span></span></button>
-    <div class="tips"><button data-a="tips" aria-expanded="${!!u.tips}"><span class="row">${ic('lightbulb')}<b>Tips for a smooth upload</b></span>${ic('chevron-down')}</button>${u.tips?`<div>${['Printed or handwritten documents are welcome.','Keep each document to 12 pages or fewer.','Use a clear, straight photo or scan for best results.','We’ll let you know when your documents are ready to review.'].map(t=>`<span>• ${t}</span>`).join('')}</div>`:''}</div>
-    <div class="wa mut"><b>Or send in</b><span class="row">${ic('message-circle')}WhatsApp <span style="color:var(--fg);font-weight:600">+91 63665 75567</span></span></div>`
-  :`<div class="upx"><img src="assets/upload-${u.done?'success':'transfer'}.svg" alt="${u.done?'All documents uploaded':'Uploading documents'}" width="340" height="156"><div class="upn"><b>${n}</b><span>/ ${f.length}</span><small>documents uploaded</small>${u.done?'<small style="margin-left:auto;font-weight:400">0 Failed</small>':''}</div><div class="prog thin"><i style="width:${n/f.length*100}%"></i></div></div>
-    ${u.done?'':`<div class="ulist">${f.map(x=>`<div>${x.done?`<span class="tick">${ic('check',11)}</span>`:`<span style="color:var(--p)">${spin()}</span>`}<span><span>${esc(x.name)}</span><span class="sm mut">${size(x.size)} · ${x.done?'Uploaded':'Uploading…'}</span></span></div>`).join('')}</div>`}`;
-  return`<div class="modal"><div class="dlg up" role="dialog" aria-modal="true" aria-labelledby="upT"><header id="upT">${!f?'Upload documents':u.done?`${n} Upload${n===1?'':'s'} Successful`:'Uploading documents'}<button data-a="upClose" class="close" aria-label="Close">${ic('x',18)}</button></header><div class="c">${body}${u.done?`<div class="dfoot"><button class="btn o" data-a="up">Upload More</button><button class="btn" data-a="upClose" data-g="up-done">Done</button></div>`:''}</div></div></div>`;
+  /* V2's upload: one drop area, what it takes, a line from Neo, and the other way in */
+  const body=!f?`<button class="drop" data-a="browse" data-g="drop" data-drop aria-label="Choose documents"><b class="dh">Drop bills here</b><span class="dt">or <u>browse files</u></span>
+      <span class="fmt">${['PDF','JPG','PNG'].map(x=>`<i>${x}</i>`).join('')}<span>Up to 50 MB each</span></span></button>
+    <p class="up-neo"><span>${palSVG()}</span>${NAME} reads each bill on this computer and fills in the voucher for you.</p>`
+  :`<div class="ulist">${f.map(x=>`<div>${x.done?`<span class="tick">${ic('check',11)}</span>`:`<span style="color:var(--p)">${spin()}</span>`}<span><span>${esc(x.name)}</span><span class="sm mut">${size(x.size)} · ${x.done?'Uploaded':'Uploading…'}</span></span></div>`).join('')}</div>`;
+  return`<div class="modal"><div class="dlg up" role="dialog" aria-modal="true" aria-labelledby="upT"><header id="upT">${!f?'Upload documents':u.done?`${n} document${n===1?'':'s'} uploaded`:`Uploading ${f.length} document${f.length===1?'':'s'}`}<button data-a="upClose" class="close" aria-label="Close">${ic('x',18)}</button></header><div class="c">${body}${u.done?`<div class="dfoot"><button class="btn o" data-a="up">Upload more</button><button class="btn" data-a="upClose" data-g="up-done">Done</button></div>`:''}</div>${!f?`<footer class="up-alt">Or send bills to ${NAME} on ${ic('message-circle',14)}WhatsApp <b>+91 63665 75567</b></footer>`:''}</div></div>`;
 }
 function a2tHTML(){
   const a=S.a2t,n=a.n,s=n===1?'':'s';
-  if(a.state==='done')return`<div class="modal"><div class="dlg a2t" role="dialog" aria-modal="true" aria-label="Pushed to Tally"><div class="res"><span>${ic('circle-check',32)}</span><h2>${n>1?'All ':''}${n} Purchase Voucher${s} Pushed to Tally</h2><p>Done in ${a.sec} ${a.sec===1?'Second':'Seconds'}</p></div><footer><button class="btn" style="width:100%;height:34px" data-a="a2tClose" data-g="a2t-done">Done</button></footer></div></div>`;
+  if(a.state==='done')return`<div class="modal"><div class="dlg a2t" role="dialog" aria-modal="true" aria-label="Pushed to Tally"><div class="res"><span>${ic('circle-check',32)}</span><h2>${n>1?'All '+n+' bills are':'Your bill is'} in Tally</h2><p>Done in ${a.sec} second${a.sec===1?'':'s'}</p></div><footer><button class="btn" style="width:100%;height:34px" data-a="a2tClose" data-g="a2t-done">Done</button></footer></div></div>`;
   if(a.state==='run'){const off=!S.tally.running||!S.tally.company;return`<div class="modal"><div class="dlg a2t" role="dialog" aria-modal="true" aria-label="Syncing to Tally"><header>Syncing to Tally<span class="pillb ${off?'q':''}"><i></i>${off?'Queued':'Syncing'}</span></header><div class="c"><div class="big"><b>${a.at}</b><span>/ ${n} Purchase Voucher${s}</span></div><div class="prog" style="height:8px"><i style="width:${a.at/n*100}%;${off?'background:#FFA800':''}"></i></div>
     <div class="ulist" style="max-height:200px">${a.list.map((d,i)=>`<div class="${i===a.at?'now2':''}"><span style="color:${i<a.at?'var(--ok)':'var(--p)'}">${i<a.at?ic('circle-check',20):i===a.at?spin(20):ic('circle',20)}</span><b>${esc(d.no)} · ${esc(d.vendor)}</b></div>`).join('')}</div>${off?'<div class="offn">Tally connector went offline. Remaining items have been queued and will sync automatically when the connection is restored.</div>':''}</div></div></div>`;}
   return`<div class="modal"><div class="dlg a2t" role="dialog" aria-modal="true" aria-labelledby="a2tT"><header id="a2tT">Sync to Tally<button data-a="a2tClose" class="close" aria-label="Close">${ic('x',18)}</button></header><div class="c"><p class="mut b" style="font-weight:500">Modules to sync</p><div class="mod"><span class="cb">${ic('check',12)}</span><b>Purchase Vouchers</b><span>${n} unsynced</span></div><p class="nb">Any required master, ledgers, stock items not yet in Tally will be created automatically.</p></div>
@@ -122,7 +109,7 @@ const inp=(d,k,ph,type='text')=>`<input id="f-${k}" data-f="${k}" data-g="f-${k}
 const sel=(id,f,list,v,ph,g='')=>`<select id="${id}" data-f="${f}" ${g?`data-g="${g}"`:''} ${cur().status==='approved'?'disabled':''}>${ph?`<option value="">${ph}</option>`:''}${list.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
 function billHTML(){
   const d=cur(),i=S.docs.indexOf(d),ok=d.status==='approved',t=sum(d),states=[...new Set(Object.values(STATE))].sort(),r=d.read;
-  const bar=`<div class="rbar"><button class="ib" data-a="page" data-v="desk" data-g="bill-back" aria-label="Back to Voucher Desk">${ic('chevron-left')}</button>
+  const bar=`<div class="rbar"><button class="ib" data-a="page" data-v="desk" data-g="bill-back" aria-label="Back to the Workbench">${ic('chevron-left')}</button>
     ${ok?`<span class="stat good">Approved</span><span class="row sm mut" style="gap:6px">${syn(d)}${d.sync}</span>`:d.status==='review'?`<span class="mut b">Post as</span><button class="post" data-a="postAs">Purchase ${ic('chevron-down',14)}</button>${d.vendor?`<span class="why">${ic('sparkles',14)}<span>${esc(d.vendor)} is the seller on this document.</span></span>`:''}`:''}
     <span class="rr"><button class="ib" data-a="nav" data-v="-1" ${i<1?'disabled':''} aria-label="Previous document">${ic('chevron-left')}</button><b>Documents ${i+1} of ${S.docs.length}</b><button class="ib" data-a="nav" data-v="1" ${i>=S.docs.length-1?'disabled':''} aria-label="Next document">${ic('chevron-right')}</button>
     ${ok?`<button class="btn s2" data-a="editEntry">Edit entry</button>`:''}<button class="btn o del" data-a="del">Delete</button>${ok?'':`<button class="btn" style="width:150px" data-a="approve" data-g="bill-approve" ${d.status!=='review'?'disabled':''}>Approve &amp; Next</button>`}</span></div>`;
@@ -138,7 +125,7 @@ function billHTML(){
     ${d.taxes.length?`<h4>Taxes</h4><div class="scr"><table class="lt"><thead><tr><th>Ledger Name</th><th>Amount</th></tr></thead><tbody>${d.taxes.map((x,n)=>`<tr><td><input value="${esc(x.ledger)}" readonly aria-label="Tax ledger"></td><td class="${x.s==='check'?'warn':''}"><input class="r" id="t-${n}-v" data-f="t.${n}.v" inputmode="decimal" value="${esc(x.v)}" ${ok?'disabled':''} aria-label="${esc(x.ledger)}">${x.why?`<small>${esc(x.why)}</small>`:''}</td></tr>`).join('')}</tbody></table></div>`:''}
     <div class="ftr"><div class="fl"><label for="f-narr">Narration (Optional)</label><textarea id="f-narr" data-f="narr" rows="4" placeholder="Enter Narration" ${ok?'disabled':''}>${esc(d.narr||'')}</textarea></div>
       <div class="amt"><p><span>Sub Total</span><b data-t="sub">${inr(t.sub)}</b></p><p><span>GST</span><b data-t="tax">${inr(t.tax)}</b></p><p><span>TDS</span><b>${inr(0)}</b></p>${d.round?`<p><span>Round Off</span><b>${inr(num(d.round))}</b></p>`:''}<p class="gt"><span>Grand Total</span><b data-t="total">${inr(t.total)}</b></p></div></div>`;
-  return`<div class="review">${bar}<div class="split ${ok?'ok':''}"><div class="dv body">${doc}</div><div class="fm body">${form}</div></div></div>${S.del?`<div class="modal"><div class="dlg" role="alertdialog" aria-modal="true" style="width:420px"><header>Delete this document?</header><div class="c"><p class="mut">${ok?'The voucher will be deleted and this document removed from Voucher Desk.':'This document will be removed from Voucher Desk.'}</p><div class="dfoot" style="margin-top:18px"><button class="btn o" data-a="delNo">Cancel</button><button class="btn" data-a="delYes">Delete</button></div></div></div></div>`:''}`;
+  return`<div class="review">${bar}<div class="split ${ok?'ok':''}"><div class="dv body">${doc}</div><div class="fm body">${form}</div></div></div>${S.del?`<div class="modal"><div class="dlg" role="alertdialog" aria-modal="true" style="width:420px"><header>Delete this document?</header><div class="c"><p class="mut">${ok?'The voucher will be deleted and this document removed from the Workbench.':'This document will be removed from the Workbench.'}</p><div class="dfoot" style="margin-top:18px"><button class="btn o" data-a="delNo">Cancel</button><button class="btn" data-a="delYes">Delete</button></div></div></div></div>`:''}`;
 }
 
 /* ---------- actions ---------- */
@@ -183,9 +170,9 @@ async function readDoc(d){
 }
 const tell=(t,m)=>{if(!S.mode)return;S.chat.push({t});Pal.react(m,3500);Voice.say(t,false,m);lastSaid=stepKey(nextStep());};
 function billActions(){Object.assign(A,{
-  page:v=>{if(!['dash','desk'].includes(v))return toast('This prototype covers Voucher Desk only');if(S.chatSetup&&!billsOn())return toast('This opens when your books are in');S.page=v;S.doc=null;S.del=false;track('Opened '+(v==='dash'?'Dashboard':'Voucher Desk'));},
+  page:v=>{if(!['dash','desk'].includes(v))return toast('This prototype covers the Workbench only');if(S.chatSetup&&!billsOn())return toast('This opens when your books are in');S.page=v;S.doc=null;S.del=false;track('Opened the Workbench, '+(v==='dash'?'Module':'Voucher')+' view');},
   up:()=>{S.page='desk';S.doc=null;S.a2t=null;S.upload={files:null};show('web');},
-  upClose:()=>{S.upload=null;},tips:()=>{S.upload.tips=!S.upload.tips;},
+  upClose:()=>{S.upload=null;},
   browse:()=>picker.click(),
   sample:async()=>{const id=S.run;if(S.sampling===id)return;S.sampling=id;S.page='desk';S.doc=null;S.upload={files:null};let b;try{b=await(await fetch('assets/sample-bill.pdf')).blob();}finally{setTimeout(()=>{S.sampling=0;},600);}if(id!==S.run)return;track('Used the sample bill');takeFiles([new File([b],'sample-bill.pdf',{type:'application/pdf'})]);},
   tabDesk:v=>{S.tab=v;},

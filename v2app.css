@@ -1,0 +1,92 @@
+/* AI Accountant V2 after the sync (v2app.js), matched to 127.0.0.1:4358: white sidebar with uppercase groups and a cobalt
+   bar on the current page, a slim top strip, the Workbench (date, title, view switch, Neo's line, calls and books, the
+   voucher table) and V2's bill review and dialogs. */
+.v2{flex:1;min-height:0;display:flex;background:#fff;font-family:var(--font);color:var(--fg)}
+.v2side{width:212px;flex:none;display:flex;flex-direction:column;gap:2px;padding:0 10px 10px;border-right:1px solid var(--line);overflow:auto}
+.v2logo{display:flex;align-items:center;gap:8px;height:60px;padding:0 8px;font-size:17px;font-weight:500;letter-spacing:-.01em}.v2logo img{height:26px}
+.v2jump{display:flex;align-items:center;gap:10px;height:40px;margin-bottom:10px;padding:0 10px;border:1px solid var(--line);border-radius:var(--rb);color:var(--mut);font-size:14px}
+.v2jump>span{flex:1}.v2jump kbd{font:500 11px/16px var(--font);padding:1px 5px;border:1px solid var(--line);border-radius:4px;color:var(--mut)}
+.v2side h6{padding:16px 10px 6px;font-size:11px;line-height:16px;font-weight:600;letter-spacing:.08em;color:var(--mut2)}
+.v2side>button:not(.v2ask){position:relative;display:flex;align-items:center;gap:12px;min-height:44px;padding:0 10px;border-radius:var(--rb);color:var(--mut);font-size:15px;font-weight:500;text-align:start}
+.v2side>button:not(.v2ask)>.ic:last-child:not(:first-child){margin-left:auto}
+.v2side>button:not(.v2ask):hover{background:var(--canvas);color:var(--fg)}
+.v2side>button.on{color:var(--p)}.v2side>button.on::before{content:"";position:absolute;left:-10px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--p)}
+.v2ask{margin-top:auto;display:flex;align-items:center;gap:10px;padding:12px 6px 2px;border-top:1px solid var(--line);text-align:start}
+.v2ask-neo{width:48px;height:48px;flex:none}
+.v2ask b{display:flex;align-items:center;gap:4px;color:var(--p);font-size:14px;font-weight:600}.v2ask small{display:block;font-size:12px;line-height:16px;color:var(--mut)}
+.v2main{flex:1;min-width:0;display:flex;flex-direction:column}
+.v2top{height:54px;flex:none;display:flex;align-items:center;gap:12px;padding:0 20px;border-bottom:1px solid var(--line);color:var(--mut)}
+.v2co{margin-left:auto;display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;border:1px solid var(--inp);border-radius:var(--rb);color:var(--fg);font-size:14px;font-weight:500}
+.v2av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--acc);color:var(--p);font-size:13px;font-weight:600}
+.v2page{flex:1;min-height:0;overflow:auto}
+/* the review keeps the sidebar as icons, so the bill and the form get the room */
+.v2.rail .v2side{width:64px;align-items:center;padding:0 8px 10px;overflow:hidden}
+.v2.rail :is(.v2logo,.v2jump,.v2ask)>span:not(.v2ask-neo),.v2.rail .v2side>button>span,.v2.rail .v2side>button>.ic:last-child:not(:first-child),.v2.rail h6{display:none}
+.v2.rail .v2logo,.v2.rail .v2jump{justify-content:center;padding:0}.v2.rail .v2jump{width:44px;border:0}.v2.rail .v2side>button:not(.v2ask){justify-content:center;width:44px;padding:0}
+.v2.rail .v2side>button.on::before{left:-8px}.v2.rail .v2ask{padding:12px 0 2px;justify-content:center}.v2.rail .v2ask-neo{width:40px;height:40px}
+.v2.rail .v2page{overflow:hidden;display:flex;flex-direction:column}
+
+/* the Workbench */
+.wb{max-width:1180px;margin:0 auto;padding:28px 24px 40px;display:flex;flex-direction:column;gap:24px}
+.wb-h{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.wb-date{font-size:14px;line-height:20px;color:var(--mut)}
+.wb-t{font-size:32px;line-height:40px;font-weight:600;letter-spacing:-.02em}
+.wb-acts{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.wb-seg{display:flex;gap:2px;padding:3px;border-radius:var(--rb);background:var(--line-soft)}
+.wb-seg button{display:flex;align-items:center;gap:8px;height:34px;padding:0 12px;border-radius:8px;color:var(--mut);font-size:14px;font-weight:500}
+.wb-seg button.on{background:#fff;color:var(--fg);box-shadow:0 1px 2px #21263c14}
+.wb-seg button:focus-visible{outline:none;box-shadow:var(--focus)}
+.wb-band{display:flex;align-items:center;gap:14px;padding:12px 20px;border-radius:var(--radius-band);background:var(--acc)}
+.wb-neo{width:52px;height:52px;flex:none}
+.wb-band p{font-size:15px;line-height:22px;color:var(--mut)}.wb-band b{font-weight:600;color:var(--fg)}
+.wb-cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}
+.wb-cols h2{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:18px;line-height:26px;font-weight:600}
+.wb-cols h2 em{padding:0 8px;border-radius:var(--radius-pill);background:var(--warnbg);color:var(--warn);font-size:13px;font-style:normal;font-weight:600}
+.wb-card{border:1px solid var(--line);border-radius:var(--radius-card);overflow:hidden}
+.wb-call,.wb-mod{width:100%;display:flex;align-items:center;gap:12px;min-height:56px;padding:12px 16px;text-align:start;font-size:15px}
+.wb-call+.wb-call,.wb-mod+.wb-mod{border-top:1px solid var(--line)}
+.wb-call>span{flex:1;font-weight:500}.wb-call small{color:var(--mut);font-size:13px}
+.wb-call:hover,.wb-mod:hover{background:var(--canvas)}
+.wb-call>.ic,.wb-mod>.ic{color:var(--mut)}
+.wb-mod>span{flex:1;display:grid;grid-template-columns:1fr auto;gap:4px 12px}.wb-mod b{font-weight:600}.wb-mod small{color:var(--mut);font-size:13px}
+.wb-bar{grid-column:1/-1;height:4px;border-radius:2px;background:var(--line-soft);overflow:hidden}.wb-bar s{display:block;height:100%;background:var(--p)}
+.wb-empty{padding:20px 16px;color:var(--mut);font-size:14px}
+.wb-tools{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line)}
+.wb-tabs{display:flex;gap:28px}
+.wb-tabs button{display:flex;align-items:center;gap:8px;height:44px;color:var(--mut);font-size:15px;font-weight:500;border-bottom:2px solid transparent;margin-bottom:-1px}
+.wb-tabs button.on{color:var(--fg);border-color:var(--p)}
+.wb-tabs span{padding:0 7px;border-radius:var(--radius-pill);background:var(--line-soft);color:var(--mut);font-size:12px;line-height:20px}.wb-tabs .on span{background:var(--sec);color:var(--p)}
+.wb-search{display:flex;align-items:center;gap:8px;width:220px;height:40px;margin-bottom:8px;padding:0 12px;border:1px solid var(--inp);border-radius:var(--rb);color:var(--mut);font-size:14px}
+.wb-table{overflow:auto}.wb-table table{width:100%;border-collapse:collapse;font-size:14px}
+.wb-table th{padding:12px;text-align:start;font-weight:500;color:var(--mut);border-bottom:1px solid var(--line)}.wb-table th.r,.wb-table td.r{text-align:end}
+.wb-table td{padding:0 12px;height:54px;vertical-align:middle;border-bottom:1px solid var(--line);white-space:nowrap}
+.wb-table tbody tr:hover{background:var(--canvas)}
+.wb-doc{font-weight:600;color:var(--fg);max-width:220px;overflow:hidden;text-overflow:ellipsis;display:inline-block;vertical-align:middle;text-align:start}button.wb-doc:hover{color:var(--p)}
+.wb-sync{color:var(--mut)}
+.v2pill{vertical-align:middle;display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:var(--radius-pill);font-size:13px;font-weight:500}
+.v2pill i{width:6px;height:6px;border-radius:50%;background:currentColor}
+.v2pill.review{background:var(--warnbg);color:var(--warn)}.v2pill.ok{background:var(--okbg);color:var(--ok)}.v2pill.bad{background:var(--badbg);color:var(--bad)}.v2pill.muted{background:var(--line-soft);color:var(--mut)}
+.wb-none{display:flex;flex-direction:column;align-items:center;gap:4px;padding:56px 0;text-align:center}.wb-none b{font-size:16px;font-weight:600}.wb-none span{color:var(--mut);font-size:14px}
+
+/* the bill review, in V2's form */
+.v2 .review{flex:1;min-height:0}
+.v2 .rbar{height:56px;padding:0 16px;gap:12px;border-bottom:1px solid var(--line);background:#fff}
+.v2 .rbar .post{height:40px;padding:0 12px;border:0;border-radius:var(--rb);background:var(--acc);color:var(--p);font-weight:600}
+.v2 .rbar .why{color:var(--p)}.v2 .rbar .why .ic{display:none}
+.v2 .rbar .del,.v2 .rbar .del:hover{border-color:transparent!important;background:none;color:var(--bad)}
+.v2 .fm h4{color:var(--p);font-size:16px;line-height:24px;font-weight:600;letter-spacing:0}
+.v2 .fm .tabs{display:inline-flex;gap:2px;padding:3px;border-radius:var(--rb);background:var(--line-soft);border:0}
+.v2 .fm .tabs button{height:34px;padding:0 14px;border-radius:8px;border:0;color:var(--mut);font-weight:500}
+.v2 .fm .tabs .on{background:#fff;color:var(--fg)!important;box-shadow:0 1px 2px #21263c14}
+.v2 .fl label{font-size:14px;font-weight:500;color:var(--fg)}
+.v2 .dv{margin:16px;border:1px solid var(--line);border-radius:var(--radius-list);background:var(--canvas)}
+
+/* dialogs: upload and Sync to Tally */
+.dlg.up .drop{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:200px;justify-content:center;border:1.5px dashed var(--inp);background:#fff;border-radius:var(--radius-list)}
+.dlg.up .drop:hover,.dlg.up .drop.drag{background:var(--acc);border-color:var(--p);box-shadow:none}
+.dlg.up .dh{font-size:16px;font-weight:600}.dlg.up .dt{color:var(--mut)}.dlg.up .dt u{text-decoration:none;color:var(--p);font-weight:500}
+.dlg.up .fmt{display:flex;align-items:center;gap:8px;margin-top:10px;color:var(--mut);font-size:13px}.dlg.up .fmt i{font-style:normal;padding:2px 8px;border:1px solid var(--line);border-radius:6px;color:var(--fg)}
+.up-neo{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:14px}.up-neo>span{width:32px;height:32px;flex:none}
+.up-alt{display:flex;align-items:center;gap:6px;padding:14px 24px;border-top:1px solid var(--line);color:var(--mut);font-size:13px}.up-alt b{color:var(--fg);font-weight:500}
+.dlg.a2t .res>span{width:auto;height:auto;background:none;box-shadow:none;color:var(--ok)}.dlg.a2t h2{font-size:18px;line-height:26px;font-weight:600}
+@media(max-width:1100px){.wb-cols{grid-template-columns:1fr}}

@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="drive.css">
 <link rel="stylesheet" href="desktop.css">
 <link rel="stylesheet" href="neo-chat.css">
+<link rel="stylesheet" href="v2app.css">
 </head>
 <body>
 <div id="bar">
@@ -64,6 +65,7 @@
 <script src="icons.js"></script>
 <script src="views.js"></script>
 <script src="bill.js"></script>
+<script src="v2app.js"></script>
 <script>
 const FAST=new URLSearchParams(location.search).has('test');
 </script>
@@ -162,7 +164,7 @@ function render(){
   $('#conIcon').innerHTML=S.installed?`<button class="dicon" data-a="open" data-v="connector"><i style="background:#fff">${LOGO_B}</i>AIA Connector</button>`:'';
   drawAI();
 }
-const CHIPS=[['Is my data safe?','What is the connector?'],['Is my data safe?'],['What is a port?','What does Both mean?'],['What is a port?'],['My company is missing'],['How many vouchers?','Is my data safe?'],['How long will it take?','Pause sync'],['Is my data safe?'],['Where does my bill go?'],['Where does my bill go?'],['What did you check?','Where does my bill go?'],['What changes in Tally?'],['What next?']];
+const CHIPS=[['Is my data safe?','What is the connector?'],['Is my data safe?'],['What is a port?','What does Both mean?'],['What is a port?'],['My company is missing'],['How many vouchers?','Is my data safe?'],['How long will it take?'],['Is my data safe?'],['Where does my bill go?'],['Where does my bill go?'],['What did you check?','Where does my bill go?'],['What changes in Tally?'],['What next?']];
 const setHTML=(el,h)=>{if(el._h===h)return false;el.innerHTML=el._h=h;return true;};  // unchanged parts keep focus and do not replay motion
 /* screens are redrawn as a whole, so carry the old bar width over and let it move */
 function slide(bar,from){if(!bar||!from||FAST)return;const to=bar.style.width;bar.style.width=from;void bar.offsetWidth;bar.style.width=to;}
@@ -254,9 +256,8 @@ function feel(e){                                // real events drive the feelin
   if(/Tally closed/.test(e))Pal.react('worry',2500);
   if(/Sync complete/.test(e))Pal.react('proud',4000);
   if(/Reached dashboard/.test(e)&&S.mode)Pal.react('proud',3000);
-  if(/value reached/.test(e)&&S.mode){Pal.react('proud',6000);confetti();}
+  if(/value reached/.test(e)&&S.mode)Pal.react('proud',6000);
 }
-function confetti(){if(FAST||matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(let i=0;i<40;i++){const c=document.createElement('i');c.className='conf';c.style.cssText=`left:${50+Math.random()*30-15}%;background:${['#3146B0','#3380FF','#FDC53A','#03A000'][i%4]};--x:${Math.random()*500-250}px;--r:${Math.random()*720}deg;animation-delay:${Math.random()*.3}s`;document.body.append(c);setTimeout(()=>c.remove(),2600);}}
 function baseMood(st){
   if(Voice.listening)return'listen';if(S.confirm||asking())return'curious';if(st.done)return'proud';
   if(st.id==='reopen'||S.con.tested===false)return'worry';
@@ -267,10 +268,10 @@ function baseMood(st){
 function drawFace(){
   const st=nextStep(),t=Voice.listening?'Listening…':S.thinking?'Thinking…':S.confirm||asking()?'Waiting for your yes':st.done?'First bill done':st.reading?'Reading your bill':st.sending?'Sending it to Tally':S.mode==='auto'&&st.user?'Your turn':st.id==='reopen'?'Sync paused':st.wait&&S.sync&&S.sync.phase>=4?'Adding your file':st.wait&&!S.installed?'Waiting for the connector':st.wait?'Watching the sync':S.mode==='auto'&&!st.user?'Working on it':'Showing you the way';
   if($('#aiState').textContent!==t)$('#aiState').textContent=t;
-  const head=asksNow()?'Waiting for your answer':t,waits=asksNow()||/yes|turn|paused/i.test(t);
+  const head=asksNow()?'Waiting for your answer':t,waits=asksNow()||/yes|paused/i.test(t);
   document.querySelectorAll('#tin .nhd-st').forEach(n=>{if(n.textContent!==head)n.textContent=head;n.classList.toggle('wait',waits);});
   const b=$('#mute'),m=Voice.on?'Turn Neo’s voice off':'Turn Neo’s voice on';if(setHTML(b,ic(Voice.on?'volume-2':'volume-x',18))){b.title=m;b.setAttribute('aria-label',m);}
-  const li=Voice.listening;$('#hint').textContent=li?'Listening. I’ll stop when you pause.':Human.hears?'Click the mic to talk. It stays on this computer.':'Click the mic to talk. Speech is turned into text online.';$('#askIn').placeholder=li?'Listening…':asksNow()?'Answer, or ask me anything':'Ask anything';$('.askrow').classList.toggle('typing',!li&&!!$('#askIn').value);
+  const li=Voice.listening;$('#hint').textContent=li?'Listening. I’ll stop when you pause.':'';$('#mic').title=Human.hears?'Click to talk. It stays on this computer.':'Click to talk. Speech is turned into text online.';$('#askIn').placeholder=li?'Listening…':asksNow()?'Answer, or ask me anything':'Ask anything';$('.askrow').classList.toggle('typing',!li&&!!$('#askIn').value);
   $('#mic').classList.toggle('on',Voice.listening);$('#ai').classList.toggle('hearing',Voice.listening);$('#hands').classList.toggle('on',Voice.hands);$('#hands').setAttribute('aria-checked',Voice.hands);
 }
 function frame(){
