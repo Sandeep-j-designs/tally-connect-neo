@@ -19,7 +19,7 @@ Best on a laptop in Chrome. Every refresh starts again at the log in page. Add `
 
 ## Bills and voice
 
-- Bills are read inside the browser and are not uploaded anywhere. The first one takes longer because the reading tools are downloaded.
+- Bills are read inside the browser and are not uploaded anywhere. The sample bill always reads the same way, from the reader's saved result (`assets/sample-bill.json`, `assets/sample-bill-page.jpg`). Other bills are read with the in-browser tools, which take longer the first time because they are downloaded.
 - Neo speaks with the computer's Indian-English male voice: Rishi on a Mac, Prabhat in Edge, Ravi on Windows. Browsers only play sound after a click, so Neo says hello when you choose Create Account. The old recordings in `voice/` are no longer used.
 - The mic uses the browser's speech recognition, which may send audio to the browser maker.
 
