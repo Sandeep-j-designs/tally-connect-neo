@@ -13,7 +13,7 @@ const GOALS=[['bills','Record purchase bills','file-text',/bill|purchase|vendor/
 const WHERE=[['here','Yes, on this computer','monitor',/^(yes|yeah|yep|haan)\b|\b(this|here|same)\b/i],['other','No, on another computer','monitor-check',/^no\b|\b(other|another|office|server)\b/i],['cloud','It’s on the cloud','cloud',/cloud|hosted|remote/i],['ca','My accountant has it','user-plus',/accountant|\bca\b/i]];
 const label=(list,v)=>(list.find(x=>x[0]===v)||[0,v])[1];
 
-/* ---------- what Zane asks, what the user answered, and the controls ---------- */
+/* ---------- what Neo asks, what the user answered, and the controls ---------- */
 const OB=[null,
  {ask:o=>[`Hi${o.name?' '+esc(o.name.split(' ')[0]):''}, I’m ${NAME}. I’ll set up AI Accountant with you, and I’ll stay with you after that.`,'What would you like off your plate first?'],
   said:o=>label(GOALS,o.goal),
@@ -109,7 +109,7 @@ Object.assign(A,{
   /* the same setup in two ways; what is already done stays done when the user switches */
   obManual:()=>{if(S.mode)S.ob.mode=S.mode;Object.assign(S,{page:'setup',manual:true,chatSetup:false,mode:null,settling:false,thinking:false,confirm:null,menu:''});show('web');Voice.hush();track('Chose manual setup');},
   obChat:()=>{const o=S.ob,ready=billsOn();if(ready){o.done=true;}
-    Object.assign(S,{manual:false,chatSetup:true,voucherModal:false,mode:o.done?o.mode:null,page:ready?(S.page==='setup'?'dash':S.page):'welcome'});track(ready?'Asked for Zane':'Back to the chat');},
+    Object.assign(S,{manual:false,chatSetup:true,voucherModal:false,mode:o.done?o.mode:null,page:ready?(S.page==='setup'?'dash':S.page):'welcome'});track(ready?'Asked for Neo':'Back to the chat');},
   obAsk:()=>{const o=S.ob,q=(o.text||'').trim();if(!q||o.busy)return;
     const ques=/\?$|^(what|why|how|is|are|who|do|does|can|will|where)\b/i.test(q),hit=OBQA.find(x=>x[0].test(q));
     if(ques)return reply(q,hit?hit[1]:'I can’t answer that yet. I know about safety, the connector and these questions.');

@@ -1,4 +1,4 @@
-/* Zane's panel. One column, flat rows, hairlines.
+/* Neo's panel. One column, flat rows, hairlines.
    Type: 14 for steps and chat, 12 for support text. The current step is 600. Side margin 20. */
 #ai{width:360px;flex:none;display:none;flex-direction:column;min-height:0;background:var(--section);border-left:1px solid var(--line);font-size:14px;line-height:22px}
 #ai small,#ai .mut.sm{font-size:12px;line-height:16px;color:var(--mut)}

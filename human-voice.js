@@ -1,4 +1,4 @@
-/* Zane's human voice: Kokoro, a free model that runs on this computer through serve.py. Nothing is sent out.
+/* Neo's human voice: Kokoro, a free model that runs on this computer through serve.py. Nothing is sent out.
    If it is not there, voice.js uses the browser's voice. */
 const Human=(()=>{
   const ABOUT={af_heart:['Heart','Warm, American'],af_bella:['Bella','Lively, American'],bf_emma:['Emma','Calm, British'],hf_alpha:['Alpha','Hindi voice, a trial'],
@@ -41,8 +41,8 @@ const Human=(()=>{
   return g;
 })();
 
-/* ---------- "Zane's voice" window, opened from the prototype bar ---------- */
-const SAMPLE=['Hi, I’m Zane. Let’s connect your Tally together.','happy'];
+/* ---------- "Neo's voice" window, opened from the prototype bar ---------- */
+const SAMPLE=['Hi, I’m Neo. Let’s connect your Tally together.','happy'];
 function voiceLines(){
   const p=S.tally.port,d=x=>x.replace(/\b\d{4,5}\b/g,n=>n.split('').join(' '));
   return[SAMPLE,['May I open TallyPrime?','curious'],['Tally’s connectivity is off. May I turn it on?','curious'],['Which company should I open in Tally?','curious'],
@@ -54,11 +54,11 @@ function voiceLines(){
 const progress=(n,t,m)=>{const p=$('#vprog');if(p)p.innerHTML=m?`<span class="danger">${esc(m)}</span>`:n===t?'All lines are ready.':`<div class="prog"><i style="width:${n/t*100}%"></i></div>Getting lines ready: ${n} of ${t}`;};
 function voiceSheet(){
   const s=$('#sheet');s.style.display='flex';
-  s.innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-label="Zane’s voice" style="width:min(480px,100%)"><header>Zane’s voice<button data-a="voiceClose" class="close" aria-label="Close">${ic('x',18)}</button></header><div class="c vs">
-    ${Human.connected?`<p class="mut">Pick a voice to hear it.${Voice.on?'':' Zane is muted now, so turn the voice on first.'}</p>${[['Female','f'],['Male','m']].map(([g,k])=>`<div><h4 class="vh">${g}</h4><div class="vgrid">${Object.entries(Human.ABOUT).filter(([v])=>v[1]===k).map(([v,t])=>`<button class="vopt ${v===Human.voice?'on':''}" aria-pressed="${v===Human.voice}" data-a="voicePick" data-v="${v}"><b>${t[0]}</b><span class="mut sm">${t[1]}</span></button>`).join('')}</div></div>`).join('')}
+  s.innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-label="Neo’s voice" style="width:min(480px,100%)"><header>Neo’s voice<button data-a="voiceClose" class="close" aria-label="Close">${ic('x',18)}</button></header><div class="c vs">
+    ${Human.connected?`<p class="mut">Pick a voice to hear it.${Voice.on?'':' Neo is muted now, so turn the voice on first.'}</p>${[['Female','f'],['Male','m']].map(([g,k])=>`<div><h4 class="vh">${g}</h4><div class="vgrid">${Object.entries(Human.ABOUT).filter(([v])=>v[1]===k).map(([v,t])=>`<button class="vopt ${v===Human.voice?'on':''}" aria-pressed="${v===Human.voice}" data-a="voicePick" data-v="${v}"><b>${t[0]}</b><span class="mut sm">${t[1]}</span></button>`).join('')}</div></div>`).join('')}
       <div id="vprog" class="sm mut" aria-live="polite"></div>${Human.note?`<p class="sm danger">${esc(Human.note)}</p>`:''}`
-    :'<p>Zane uses the browser’s voice now. For the human voice, open this page with <b>python3 serve.py</b> from the tally-connect folder.</p>'}
-    <p class="mut sm">The voice is Kokoro, a free model on this computer. What Zane says is not sent anywhere.</p></div></div>`;
+    :'<p>Neo uses the browser’s voice now. For the human voice, open this page with <b>python3 serve.py</b> from the tally-connect folder.</p>'}
+    <p class="mut sm">The voice is Kokoro, a free model on this computer. What Neo says is not sent anywhere.</p></div></div>`;
 }
 function voiceActions(){Object.assign(A,{
   voice:()=>{voiceSheet();if(Human.connected)Human.prepare(voiceLines(),progress);},

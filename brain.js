@@ -1,4 +1,4 @@
-/* One brain for voice and chat. Each rule: what people say, what Zane does or answers, how she feels.
+/* One brain for voice and chat. Each rule: what people say, what Neo does or answers, how it feels.
    Replies are written by hand. A live model can replace talk() later, see VERSIONS.md. */
 const LINES={download:'Let’s install the connector.',openfile:'Open the file you just downloaded. I’ll notice when you do.',
    // spoken and shown beside the cursor

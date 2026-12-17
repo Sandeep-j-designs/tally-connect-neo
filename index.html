@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI Accountant · Set up with Zane</title>
+<title>AI Accountant · Set up with Neo</title>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400..700&display=swap" rel="stylesheet">
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="style.css">
@@ -12,6 +12,8 @@
 <link rel="stylesheet" href="onboard.css">
 <link rel="stylesheet" href="chat.css">
 <link rel="stylesheet" href="beside.css">
+<link rel="stylesheet" href="neo.css">
+<link rel="stylesheet" href="v2.css">
 </head>
 <body>
 <div id="bar">
@@ -39,16 +41,16 @@
     <div id="wins"></div>
     <div id="task"></div>
   </div>
-  <div id="dock"><aside id="ai" aria-label="Zane, your assistant">
-    <header><span class="fo logo"><img src="assets/favicon-light.svg" alt="">AI Accountant</span><button id="face" data-a="pat" aria-label="Say hello"></button><div class="id"><h3 id="aiTitle"></h3><div id="aiState" aria-live="polite"></div></div>
+  <div id="dock"><aside id="ai" aria-label="Neo, your assistant">
+    <header><span class="fo logo"><img src="assets/aia-mark.png" alt="">AI Accountant</span><button id="face" data-a="pat" aria-label="Say hello"></button><div class="id"><h3 id="aiTitle"></h3><div id="aiState" aria-live="polite"></div></div>
       <button id="progBtn" data-a="pop" data-v="steps" aria-haspopup="true" aria-label="Progress"></button><button class="btn o fo manual" data-a="obManual">Set up manually</button>
       <button id="mute" class="iconb" data-a="mute"></button><button id="more" class="iconb" data-a="pop" data-v="more" aria-label="Voice settings" aria-haspopup="true"></button>
-      <div class="pop steps"><ol id="progList"></ol></div><div class="pop more"><button id="hands" data-a="hands" role="switch"><span>Hands-free<small>Keeps the mic on between questions</small></span><i></i></button><button data-a="sayList"><span>What can I say?<small>Things Zane understands</small></span></button><button data-a="reset"><span>Start again<small>Goes back to the log in page</small></span></button></div></header>
+      <div class="pop steps"><ol id="progList"></ol></div><div class="pop more"><button id="hands" data-a="hands" role="switch"><span>Hands-free<small>Keeps the mic on between questions</small></span><i></i></button><button data-a="sayList"><span>What can I say?<small>Things Neo understands</small></span></button><button data-a="reset"><span>Start again<small>Goes back to the log in page</small></span></button></div></header>
     <div id="thread" aria-live="polite"><div id="tin"></div></div>
     <div id="ask"><div class="chips" id="chips"></div>
-      <div class="askrow"><textarea id="askIn" rows="1" aria-label="Ask Zane" placeholder="Ask Zane" autocomplete="off"></textarea>
-        <div class="askb"><button id="modeBtn" data-a="pop" data-v="mode" aria-haspopup="true"></button><div class="pop mode" id="seg" role="group" aria-label="How Zane helps"></div>
-          <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><button id="mic" aria-label="Talk to Zane"></button><button id="send" data-a="send" aria-label="Send"></button></div></div>
+      <div class="askrow"><textarea id="askIn" rows="1" aria-label="Ask Neo" placeholder="Ask Neo" autocomplete="off"></textarea>
+        <div class="askb"><button id="modeBtn" data-a="pop" data-v="mode" aria-haspopup="true"></button><div class="pop mode" id="seg" role="group" aria-label="How Neo helps"></div>
+          <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><button id="mic" aria-label="Talk to Neo"></button><button id="send" data-a="send" aria-label="Send"></button></div></div>
       <p class="hint" id="hint"></p></div>
   </aside></div>
 </div>
@@ -205,7 +207,7 @@ const A={
   one:()=>doOne(),
   sayAgain:()=>{Buddy.again();lastSaid='';},
   moods:()=>{const s=$('#sheet');if(s.style.display==='flex'){s.style.display='none';return;}s.style.display='flex';
-    s.innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-label="Moods"><header>${NAME}’s moods<button data-a="moods" class="close" aria-label="Close">${ic('x',18)}</button></header><div class="c grid">${Object.keys(MOODS).map(m=>`<div>${palSVG().replace('class="pal"',`class="pal fixed" data-m="${m}"`)}<b>${m[0].toUpperCase()+m.slice(1)}</b><span class="mut sm">${MOODS[m][4]}</span></div>`).join('')}</div></div>`;
+    s.innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-label="Moods"><header>${NAME}’s moods<button data-a="moods" class="close" aria-label="Close">${ic('x',18)}</button></header><div class="c grid">${Object.keys(MOODS).map(m=>`<div>${palSVG().replace('class="pal"',`class="pal fixed" data-m="${m}"`)}<b>${m[0].toUpperCase()+m.slice(1)}</b><span class="mut sm">${MOODS[m][1]}</span></div>`).join('')}</div></div>`;
     s.querySelectorAll('.pal').forEach(p=>Pal.set(p,p.dataset.m));},
   logToggle:()=>{const l=$('#log');l.style.display=l.style.display==='block'?'none':'block';},
   reset:()=>{forget();boot();},
@@ -256,8 +258,8 @@ function baseMood(st){
 function drawFace(){
   const st=nextStep(),t=Voice.listening?'Listening…':S.thinking?'Thinking…':S.confirm||asking()?'Waiting for your yes':st.done?'First bill done':st.reading?'Reading your bill':st.sending?'Sending it to Tally':S.mode==='auto'&&st.user?'Your turn':st.id==='reopen'?'Sync paused':st.wait&&S.sync&&S.sync.phase>=4?'Adding your file':st.wait&&!S.installed?'Waiting for the connector':st.wait?'Watching the sync':S.mode==='auto'&&!st.user?'Working on it':'Showing you the way';
   if($('#aiState').textContent!==t)$('#aiState').textContent=t;
-  const b=$('#mute'),m=Voice.on?'Turn Zane’s voice off':'Turn Zane’s voice on';if(setHTML(b,ic(Voice.on?'volume-2':'volume-x',18))){b.title=m;b.setAttribute('aria-label',m);}
-  const li=Voice.listening;$('#hint').textContent=li?'Listening. I’ll stop when you pause.':Human.hears?'Click the mic to talk. It stays on this computer.':'Click the mic to talk. Speech is turned into text online.';$('#askIn').placeholder=li?'Listening…':asksNow()?'Answer, or ask me anything':'Ask Zane';$('.askrow').classList.toggle('typing',!li&&!!$('#askIn').value);
+  const b=$('#mute'),m=Voice.on?'Turn Neo’s voice off':'Turn Neo’s voice on';if(setHTML(b,ic(Voice.on?'volume-2':'volume-x',18))){b.title=m;b.setAttribute('aria-label',m);}
+  const li=Voice.listening;$('#hint').textContent=li?'Listening. I’ll stop when you pause.':Human.hears?'Click the mic to talk. It stays on this computer.':'Click the mic to talk. Speech is turned into text online.';$('#askIn').placeholder=li?'Listening…':asksNow()?'Answer, or ask me anything':'Ask Neo';$('.askrow').classList.toggle('typing',!li&&!!$('#askIn').value);
   $('#mic').classList.toggle('on',Voice.listening);$('#ai').classList.toggle('hearing',Voice.listening);$('#hands').classList.toggle('on',Voice.hands);$('#hands').setAttribute('aria-checked',Voice.hands);
 }
 function frame(){
@@ -271,7 +273,7 @@ function frame(){
   }
   if(!S.wins.web.open&&(q||st.chat))return Buddy.point(S.run+'shut',()=>$('[data-g="task-web"]'),'I’m waiting in the browser. Open it here.',FAST);
   if(S.doing||(S.mode==='auto'&&!st.user))return; // a step is being done, or autopilot drives the buddy
-  const el=!st.chat&&!S.bye&&targetEl(st);if(!el)return Buddy.hide();   // nothing to point at: Zane is in the chat
+  const el=!st.chat&&!S.bye&&targetEl(st);if(!el)return Buddy.hide();   // nothing to point at: Neo is in the chat
   const g=el.dataset.g,swap=g.startsWith('task-')&&st.target!==g;
   const text=swap?`First, switch to ${{web:'the browser',tally:'TallyPrime',connector:'the connector'}[st.win]} here.`:line(st);
   Buddy.point(S.run+g+text,()=>$(`[data-g="${g}"]`),text,FAST);

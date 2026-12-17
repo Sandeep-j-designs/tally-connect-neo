@@ -1,0 +1,120 @@
+/* AI Accountant V2's design system (127.0.0.1:4358: tokens.css, studio.css, buttons.css, motion.css), loaded last.
+   Figtree; Dark navy ink #21263C, never near-black; Royal Cobalt #3146B0 as the one accent; hairline edges, no shadows on cards;
+   10px controls, 12–18px cards, 22px bands; status only as AA background + text pairs. Neo guides in the same cobalt.
+   TallyPrime, the connector, the installer and the Windows desktop are other people's software and keep their own look. */
+@font-face{font-family:Figtree;font-weight:300 900;font-display:swap;src:url(assets/figtree-latin-wght-normal.woff2) format("woff2")}
+:root{
+  --font:Figtree,"Helvetica Neue",Arial,sans-serif;
+  --p:#3146B0;--ph:#2a4495;--pa:#203475;--p-edge:#678efb;
+  --fg:#21263C;--mut:#686b7a;--mut2:#8b8e9c;--line:#e6e7eb;--line-soft:#f0f1f4;--inp:#e1e1e3;
+  --acc:#f6f7ff;--sec:#e3e6f5;--section:#fafafc;--panel:#e6e7eb;--canvas:#f5f6f9;
+  --ok:#2e8b57;--okbg:#eef7f1;--bad:#b83a2a;--badbg:#fdecea;--warn:#9a5b00;--warnbg:#fff6e5;
+  --guide:#3146B0;--done:#2e8b57;--doing:#ffa800;--todo:#8b8e9c;--top:#21263C;
+  --rb:10px;--radius-tile:12px;--radius-list:14px;--radius-card:18px;--radius-band:22px;--radius-pill:20px;
+  --lift:none;--focus:0 0 0 2px #fff,0 0 0 4px #3146b08c;
+  --dur-fast:120ms;--dur-base:200ms;--dur-slow:320ms;
+  --ease-enter:cubic-bezier(.2,0,0,1);--ease-exit:cubic-bezier(.4,0,1,1);--ease-spring:cubic-bezier(.34,1.45,.64,1);
+  /* Neo's own colours, from the Workflow Builder rig */
+  --neo-eye:#aab7fb;--neo-eye-red:#ff9a9e;--neo-glow:#c3cfff;--neo-ink:#26336e;--neo-accent:#3651d8;--neo-alert:#d64545;--neo-pointer:#3146B0}
+body,#w-web,#ai,#sheet,#toast,#buddy,.bars s{font-family:var(--font)}
+#w-connector,#w-installer{font-family:"Open Sans",-apple-system,"Segoe UI",sans-serif}
+#w-web,#ai,#sheet{color:var(--fg);font-feature-settings:"tnum" 0}
+
+/* buttons: filled cobalt with a lighter edge, white outline, text-only; 40 on the page, 32 inside cards and the chat panel */
+.btn{height:40px;padding:0 16px;border-radius:var(--rb);font-weight:500;font-size:14px;border:1px solid var(--p-edge);transition:background-color var(--dur-fast) var(--ease-enter),border-color var(--dur-fast) var(--ease-enter),scale var(--dur-fast) var(--ease-enter)}
+.btn:hover{background:var(--ph)}.btn:active:not(:disabled){background:var(--pa);scale:.97}
+.btn.o{background:#fff;color:var(--fg);border-color:var(--inp);box-shadow:none}.btn.o:hover{background:#f4f4f6}.btn.o:active:not(:disabled){background:#ececef}
+.btn.g{border-color:transparent;color:var(--p)}.btn.g:hover{background:var(--acc)}
+.btn:focus-visible,#w-web button:focus-visible,#ai button:focus-visible{outline:none;box-shadow:var(--focus)}
+.full .btn{height:40px;padding:0 16px}.full>header .btn{height:36px;padding:0 14px}
+#ai:not(.full) .acts2 .btn,#ai:not(.full) .cf .btn,.rows .btn{height:32px;padding:0 12px;border-radius:6px}
+.badge{border-color:var(--line);color:var(--mut);font-weight:500}
+.link{color:var(--p);font-weight:500}.lk{color:var(--p)}
+
+/* fields */
+#w-web input,#w-web select,#w-web textarea,#sheet input,#ai input{border-color:var(--inp);border-radius:var(--rb)}
+#w-web input:focus,#w-web select:focus,#w-web textarea:focus,#ai input:focus{border-color:var(--p);box-shadow:0 0 0 3px #3146b01f}
+#w-web .afi input{height:40px;border-radius:var(--rb)}
+
+/* shell: white sidebar, uppercase group labels, the current page in cobalt with a bar on the edge */
+.side{background:#fff;border-right:1px solid var(--line);width:216px;padding:0 12px 12px}
+.side .logo{height:56px;padding:0 6px}.logo{font-weight:600;font-size:15px;letter-spacing:-.01em;gap:8px}.logo img{height:20px}
+.side h6{font-size:11px;line-height:16px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mut2);padding:18px 10px 6px}
+.side>button{position:relative;color:var(--mut);font-weight:500;padding:9px 10px;border-radius:var(--rb)}
+.side>button .ic{color:var(--mut)}.side>button:hover{background:var(--canvas);color:var(--fg)}
+.side .on,.side>.on:hover{background:none;color:var(--p)}.side .on .ic{color:var(--p)}
+.side .on::before{content:"";position:absolute;left:-12px;top:6px;bottom:6px;width:3px;border-radius:0 3px 3px 0;background:var(--p)}
+.side em{background:var(--sec);color:var(--p);border-radius:var(--radius-pill);font-weight:600}.side .on em{background:var(--sec)}
+.sw{border-color:var(--inp);border-radius:var(--rb);box-shadow:none;height:40px;color:var(--fg)}
+.side>.inv{border-radius:var(--radius-list);box-shadow:none;border-color:var(--line)}
+.top{height:56px;border-bottom:1px solid var(--line)}.tt1{font-weight:500;color:var(--fg)}
+.guide{height:36px;border-color:var(--inp);border-radius:var(--rb);box-shadow:none}.guide.sq{width:36px}
+.av{background:var(--acc);color:var(--p);font-weight:600;width:32px;height:32px}
+.pt,.card h1{font-size:28px;line-height:36px;font-weight:600;letter-spacing:-.02em;color:var(--fg)}
+
+/* pages and cards */
+.box,.kpi,.cocard,.co-row,.mod,.ulist,.pend,.tips{border-color:var(--line);border-radius:var(--radius-card);box-shadow:none}
+.cocard{border-radius:var(--radius-list)}.tile{border-radius:var(--radius-tile);box-shadow:none;border-color:var(--line)}
+.art,.tally .art{background:var(--acc);border-radius:var(--radius-tile)}.art span{box-shadow:none;border:1px solid var(--line);border-radius:var(--radius-tile)}
+.sect{background:var(--canvas);border-radius:var(--radius-list)}
+.prog{background:var(--line-soft);border-radius:4px}.prog i{background:var(--p)}
+.strip div,.strip .off{border-color:var(--line)!important}
+.ok-dot{background:var(--okbg);color:var(--ok)}
+.tag2{background:var(--sec);color:var(--p)}
+.stat{border-radius:var(--radius-pill)}.stat.good{background:var(--okbg);color:var(--ok)}
+.tabs .on{color:var(--fg)!important;box-shadow:inset 0 -2px 0 var(--p)}
+.tbl tbody tr:hover{background:var(--canvas)}
+.srch,.flt{border-color:var(--inp);border-radius:var(--rb);box-shadow:none;height:40px}
+.amt{background:var(--canvas);border-radius:var(--radius-list)}.amt .gt b{color:var(--fg)}
+.apd{background:var(--okbg);color:var(--ok);border-radius:var(--rb)}
+.dv{background:var(--canvas);border-radius:var(--radius-list)}
+.drop{background:var(--acc);border-radius:var(--radius-card)}.drop:hover,.drop.drag{background:var(--sec);box-shadow:inset 0 0 0 1.5px var(--p)}
+.chk .no{color:var(--warn)}.chk .no .ic{color:var(--doing)}
+
+/* log in and sign up: a flat tint instead of the gradient */
+.aul{background:var(--acc)}.aul::before,.aul::after{border-color:var(--sec)}.aul::after{box-shadow:120px -420px 0 -1.5px var(--acc),120px -420px 0 0 var(--sec)}
+.aul h2{font-weight:600;letter-spacing:-.02em;color:var(--fg)}
+.tst figure,.pv{border-color:var(--line);border-radius:var(--radius-card);box-shadow:0 1px 2px #21263c0d}
+.auf h1{font-size:28px;line-height:36px;letter-spacing:-.02em}.auf,.auf .mut{color:var(--mut)}
+.auf .btn{height:40px}.auf .sso .btn{border-color:var(--inp);height:40px;color:var(--fg);font-weight:500}
+.aul dl{border-radius:var(--radius-card);border-color:var(--line);background:#fff}.aul dd{color:var(--fg);font-weight:600}
+.opening ul{background:var(--acc);border-radius:var(--radius-list)}
+
+/* Neo's chat */
+#ai{--bg:#fff}
+#ai .obh{letter-spacing:-.02em}.full .obh{font-size:24px;line-height:32px}
+.say.me,.pva{background:var(--acc);color:var(--fg);border-radius:var(--radius-list) var(--radius-list) 4px var(--radius-list)}
+.obo button{border-color:var(--line);border-radius:var(--radius-list);box-shadow:none}.full .obo button:hover,.obo button:hover{background:var(--acc);border-color:var(--p)}
+.obo .ic{color:var(--p)}
+.askrow{border-color:var(--inp);border-radius:var(--radius-list);box-shadow:none}.askrow:hover{border-color:#c4c6cf}.askrow:focus-within{border-color:var(--p);box-shadow:0 0 0 3px #3146b01f}
+#mic{background:var(--acc);color:var(--p)}#mic:hover{background:var(--sec)}#mic.on{background:var(--p);color:#fff}#send{background:var(--p)}#send:hover{background:var(--ph)}
+#mic.on{animation:hear 1.4s ease-out infinite}@keyframes hear{from{box-shadow:0 0 0 0 #3146b080}to{box-shadow:0 0 0 10px #3146b000}}
+.wave i{background:var(--p)}
+.chips button{border-color:var(--inp);border-radius:var(--radius-pill);color:var(--fg)}.chips button:hover{color:var(--p);border-color:var(--p);background:var(--acc)}
+#progBtn{border-color:var(--line);border-radius:var(--rb)}#progBtn:hover{border-color:var(--inp)}
+.pop{border-color:var(--line);border-radius:var(--radius-tile);box-shadow:0 12px 32px #21263c1f}.pop button{border-radius:8px}.pop button:hover{background:var(--acc)}
+#hands.on i{background:var(--p)}
+.iconb{border-radius:var(--rb);color:var(--mut)}.iconb:hover{background:var(--acc);color:var(--fg)}
+#face{border-radius:0}
+
+/* Neo pointing: cobalt ring, cobalt-edged bubble */
+#spot{border-color:var(--p);border-radius:var(--rb);box-shadow:0 0 0 4px #3146b026}
+.bub{border-radius:var(--radius-tile);font-weight:500;color:var(--fg);box-shadow:0 0 0 1px var(--line),0 8px 24px #21263c24}
+.bub b button{border-radius:6px;font-weight:500;height:32px;padding:0 12px;border:1px solid var(--p-edge)}.bub b button+button{color:var(--fg);border-color:var(--inp)}
+
+/* dialogs and messages */
+.modal,#sheet{background:#21263c4d;backdrop-filter:none}
+.dlg{border-radius:var(--radius-card);border-color:var(--line);box-shadow:0 24px 60px #21263c2e}.dlg header{font-weight:600;color:var(--fg)}.close{border-radius:var(--rb)}
+#toast{background:var(--fg);border-radius:var(--radius-tile)}
+.dl{border-radius:var(--radius-list)}
+.grid .pal{width:96px;height:96px}
+
+/* checklist marks keep their shapes, in V2's status colours */
+.ck .f{fill:var(--ok)}.ck .r{stroke:var(--todo)}.ck.doing .r{stroke:var(--doing)}
+
+@media(prefers-reduced-motion:reduce){#mic.on{animation:none}.btn:active:not(:disabled){scale:1}}
+
+/* Neo is a full figure, not a round face: give it room beside each question and in the panel header */
+.obface{width:52px;height:52px;left:-62px;top:-14px}.full .obface{left:-64px;top:-14px}
+#face{width:40px;height:40px}
+.pvq span{width:44px;height:44px}

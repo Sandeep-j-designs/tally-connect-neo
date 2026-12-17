@@ -1,4 +1,4 @@
-/* What the published site does instead of ../serve.py: Zane's lines are recorded files, and bills are read inside the browser.
+/* What the published site does instead of ../serve.py: Neo's lines are recorded files, and bills are read inside the browser.
    A bill never leaves the visitor's computer. Only the free reading tools are downloaded, the first time they are needed. */
 const LIVE=!['127.0.0.1','localhost'].includes(location.hostname)||new URLSearchParams(location.search).has('live');
 if(LIVE&&!new URLSearchParams(location.search).has('bar'))document.getElementById('bar').hidden=true;   // ?bar shows the prototype controls again

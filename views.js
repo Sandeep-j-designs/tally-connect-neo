@@ -1,6 +1,6 @@
 /* Screens. Web mirrors aiaccountant-app-main (get-started, tally-setup-v2); connector mirrors the
    v1.2.60 screenshots; Tally is the real screenshots with click areas on top. */
-const LOGO_W='<img src="assets/favicon-dark.svg" alt="">', LOGO_B='<img src="assets/favicon-light.svg" alt="">';
+const LOGO_W='<img src="assets/favicon-dark.svg" alt="">', LOGO_B='<img src="assets/aia-mark.png" alt="">';
 const feat=a=>a.map(f=>`<div class="feat">${ic('check',14)}${f}</div>`).join('');
 
 /* Shell in the ElevenLabs pattern: grey sidebar with a company switcher, slim bar with the page name, white canvas. */

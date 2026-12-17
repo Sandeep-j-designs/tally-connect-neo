@@ -1,49 +1,112 @@
-/* Zane, a soft blue cloud that travels with a blue arrow. The arrow points, the cloud reacts. Same drawing as version 8.
+/* Neo, the cobalt pocket-ledger robot from AI Accountant V2, travelling with a cobalt arrow. The arrow points, Neo reacts.
+   The rig is the Workflow Builder's (components/neo/neo-mark.tsx) in plain JS: each render is split into body, eyeless head,
+   visor mask and front layers, so any head sits on any body and the eyes are drawn live on the visor.
    The arrow and its flight (arc, 0.6-1.4s, size pulse) are ported from Clicky, MIT, see LICENSE-clicky.txt. */
-const NAME='Zane';
-const MOODS={ // eyes, brows, mouth path, tilt, when it is used
-  calm:    ['open','none','',0,'Nothing to do yet. Eyes follow your mouse.'],
-  point:   ['open','none','M33 43q4.5 4 9 0',0,'Showing you where to click.'],
-  curious: ['open','one','M33 46q4 2 8 -1',8,'Asking for permission before a change.'],
-  listen:  ['wide','up','M35 45a3 3 0 1 0 6 0a3 3 0 1 0 -6 0',6,'You are talking.'],
-  think:   ['up','one','M33 46h8',-6,'Working out an answer.'],
-  happy:   ['smile','none','M29 43q8 11 16 0z',0,'A step is done.'],
-  proud:   ['smile','up','M28 42q9 14 18 0z',0,'Everything is connected.'],
-  care:    ['open','worry','M32 46q5 2 10 0',5,'You have been on one step for a while, or clicked elsewhere.'],
-  worry:   ['wide','worry','M31 48q6 -5 12 0',-4,'The connection test failed, or the sync paused.'],
-  sleepy:  ['closed','none','M34 46q3 1.5 6 0',4,'Waiting for a long sync.']};
-document.body.insertAdjacentHTML('afterbegin',`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-  <path id="cl" d="M18 52C8 53 2 46 6 39C0 32 5 22 14 23C15 12 26 8 34 13C42 6 55 10 54 21C63 24 64 36 57 40C58 50 49 55 41 51C35 58 24 57 18 52Z"/>
-  <radialGradient id="clg" cx=".36" cy=".22" r=".85"><stop offset="0" stop-color="#8FC9F8"/><stop offset=".5" stop-color="#5BA3E8"/><stop offset="1" stop-color="#3B7CCB"/></radialGradient>
-  <linearGradient id="arg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2F7BFF"/><stop offset="1" stop-color="#6FB0FF"/></linearGradient>
-  <clipPath id="clc"><use href="#cl"/></clipPath><filter id="clb" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter></defs></svg>`);
-const palSVG=()=>`<svg class="pal" viewBox="0 0 64 64" aria-hidden="true">
-  <use href="#cl" class="pb"/><use href="#cl" fill="url(#clg)"/>
-  <g clip-path="url(#clc)"><g filter="url(#clb)" fill="none" stroke-linecap="round">
-    <path d="M14 24q5 0 8 5M34 13q-2 5 1 9M54 22q-6 1-8 5M6 39q5 2 9-1M57 40q-5 1-8-2M41 51q-4-1-5-5" stroke="#2F6CB8" stroke-opacity=".5" stroke-width="3"/>
-    <path d="M17 18q6-7 13-4M42 12q6-2 9 4M7 30q1-4 5-4" stroke="#fff" stroke-opacity=".75" stroke-width="3.4"/></g></g>
-  <g transform="translate(-5 -2)">
-  <g class="pk"><ellipse cx="26" cy="41" rx="3.4" ry="2"/><ellipse cx="49" cy="41" rx="3.4" ry="2"/></g>
-  <g class="pe open"><g class="lid"><g class="pu"><ellipse cx="30" cy="33" rx="3" ry="4.2"/><ellipse cx="45" cy="32" rx="3" ry="4.2"/><circle class="gl" cx="29" cy="31.2" r="1"/><circle class="gl" cx="44" cy="30.2" r="1"/></g></g></g>
-  <path class="pe smile" d="M26 34q4-6 8 0M41 33q4-6 8 0"/><path class="pe closed" d="M26 33q4 3.5 8 0M41 32q4 3.5 8 0"/>
-  <path class="pw worry" d="M25 27l7-3M50 26l-7-3"/><path class="pw up" d="M26 25q4-3 8 0M41 24q4-3 8 0"/><path class="pw one" d="M41 23q4-4 8 0"/>
-  <path class="pm" d=""/><ellipse class="pt" cx="37.5" cy="44" rx="3.6" ry="3"/></g></svg>`;
+const NAME='Neo';
+/* The ten moods the flow already uses, each as a pose: which arms, which head and how it tilts, the eyes, where they look,
+   the code rain in the visor, a doodle beside the head and a beat when the mood arrives. The second field is when it is used. */
+const MOODS={
+  calm:    [{body:'ready',   head:'ready',                    eyes:'open',  look:'mouse',rain:'drift'},'Nothing to do yet. Eyes follow your mouse.'],
+  point:   [{body:'review',  head:'ready',   nod:8,  lift:2,  eyes:'open',  look:'mouse',rain:'drift'},'Showing you where to click.'],
+  curious: [{body:'review',  head:'review',                   eyes:'wide',  look:'mouse',rain:'off',  visor:'pulse',doodle:'ask',beat:'lean'},'Asking for permission before a change.'],
+  listen:  [{body:'ready',   head:'review',  nod:-10,         eyes:'wide',  look:'you',  rain:'slow', doodle:'listen'},'You are talking.'],
+  think:   [{body:'thinking',head:'thinking',                 eyes:'open',  look:'scan', rain:'fast', doodle:'think',sway:1},'Working out an answer.'],
+  happy:   [{body:'answered',head:'ready',   nod:8,           eyes:'happy', look:'you',  rain:'off',  beat:'hop',blink:0},'A step is done.'],
+  proud:   [{body:'answered',head:'answered',                 eyes:'happy', look:'you',  rain:'off',  visor:'tick',doodle:'sparkles',beat:'greet',blink:0},'Everything is connected.'],
+  care:    [{body:'review',  head:'review',  nod:10, lift:3,  eyes:'open',  look:'mouse',rain:'slow', beat:'lean'},'You have been on one step for a while, or clicked elsewhere.'],
+  worry:   [{body:'ready',   head:'review',  nod:16, lift:8,  eyes:'low',   look:'down', rain:'red',  doodle:'warn',beat:'shake',drop:.02,red:1},'The connection test failed, or the sync paused.'],
+  sleepy:  [{body:'thinking',head:'ready',   nod:16, lift:5,  eyes:'closed',look:'you',  rain:'frozen',doodle:'zz',breath:6,blink:0},'Waiting for a long sync.']};
+const NEO_POSES=['ready','thinking','review','answered'];
+/* where each head meets its body, and each head's eyes [x,y,w,h,tilt], in the renders' 384-unit space (measured off the baked eyes) */
+const NEO_NECK={ready:[205,215],thinking:[185,205],review:[188,210],answered:[183,209]};
+const NEO_EYES={ready:[[214.7,149.2,15,29,6],[263.4,154.7,13,27,6]],thinking:[[200.5,139.4,15,27,-8],[249.5,132.5,13,25,-8]],
+  review:[[204.4,142.6,15,29,-6],[254,136.1,14,27,-8]],answered:[[194,142,15,27,-4],[248.5,133,14,25,-6]]};
+const NEO_RAIN=[148,163,181,194,212,229,241,258,273,289].map((x,i)=>[x,34+((i*13)%4)*8,1.7+((i*7)%5)*.35,-((i*11)%10)*.33]);
+const NEO_ART='assets/neo/';
+/* an eye's neoBar for a shape: width, height, how far it sits down, extra slant */
+function neoBar(e,shape,i){const w=e[2],h=e[3];
+  return shape==='wide'?[w*1.2,h*1.12,0,0]:shape==='closed'?[w*1.25,4.5,h*.2,0]:shape==='low'?[w*1.6,h*.36,h*.25,i?18:-18]:[w,h,0,0];}
 
-const Pal=(()=>{ // the face: one mood for every copy on the screen
+/* doodles: neoInk line work beside the head, drawn in once (from the Workflow Builder's character study) */
+const NEO_BUBBLE='M14 6 H62 Q74 6 74 18 V40 Q74 52 62 52 H30 L16 64 L19 52 H14 Q2 52 2 40 V18 Q2 6 14 6 Z';
+const neoStar=(x,y,r)=>`M${x} ${y-r}C${x+r*.12} ${y-r*.25} ${x+r*.25} ${y-r*.12} ${x+r} ${y}C${x+r*.25} ${y+r*.12} ${x+r*.12} ${y+r*.25} ${x} ${y+r}C${x-r*.12} ${y+r*.25} ${x-r*.25} ${y+r*.12} ${x-r} ${y}C${x-r*.25} ${y-r*.12} ${x-r*.12} ${y-r*.25} ${x} ${y-r}Z`;
+const neoInk=(d,i=0,c='',w=5,fill=false)=>`<path class="neo-ink${c?' '+c:''}${fill?' fill':''}" pathLength="1" d="${d}" style="--i:${i}" stroke-width="${w}"/>`;
+const neoDot=(x,y,r=3,i=0,c='')=>`<circle class="neo-dot${c?' '+c:''}" cx="${x}" cy="${y}" r="${r}" style="--i:${i}"/>`;
+const NEO_DOODLES={
+  ask:neoInk(NEO_BUBBLE)+neoInk('M24 16 A7 7 0 1 1 23.9 16 Z',1,'',4)+neoInk('M12 44 Q24 30 36 44',2,'',4)+neoInk('M44 30 L51 37 L64 22',3,'acc'),
+  listen:neoInk('M10 26 Q20 40 10 54')+neoInk('M24 16 Q40 40 24 64',1)+neoInk('M38 6 Q60 40 38 74',2),
+  think:neoDot(2,78,3.5)+neoDot(12,66,5,1)+neoInk('M22 34 Q14 18 30 12 Q38 0 52 6 Q66 2 72 16 Q84 22 76 36 Q80 50 64 52 Q54 62 40 54 Q24 58 22 46 Q12 42 22 34 Z',1)
+    +neoInk('M38 18 H60 Q63 18 63 21 V44 Q63 47 60 47 H38 Q35 47 35 44 V21 Q35 18 38 18 Z',2,'',4)+neoInk('M40 24 H58',3,'acc',4)+[0,1,2].map(c=>[0,1].map(r=>neoDot(42+c*7,33+r*7,2,4)).join('')).join(''),
+  sparkles:neoInk(neoStar(40,34,20),0,'acc',2,true)+neoInk(neoStar(70,8,8),1,'acc',2,true)+neoInk(neoStar(10,62,6),2,'acc',2,true),
+  warn:neoInk('M38 6 L72 64 H4 Z',0,'red')+neoInk('M38 26 V44',1,'red')+neoDot(38,54,3.5,2,'red'),
+  zz:neoInk('M6 54 H20 L6 68 H20',0,'',4)+neoInk('M28 28 H48 L28 48 H48',1)+neoInk('M56 2 H72 L56 18 H72',2,'',4)};
+
+document.body.insertAdjacentHTML('afterbegin',`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="neoRain" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="-50" y2="0"><stop class="neo-rt" offset="0" stop-color="#4a72ff" stop-opacity="0"/><stop class="neo-rh" offset="1" stop-color="#7d9bff"/></linearGradient>
+  <filter id="neoGlow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur in="SourceGraphic" stdDeviation="4" result="b"/><feColorMatrix in="b" values="0 0 0 0 0.36  0 0 0 0 0.47  0 0 0 0 1  0 0 0 0.9 0"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs></svg>`);
+const neoEye=i=>`<g class="neo-eye"><g class="neo-lid"><g class="neo-slant"><rect class="neo-bar"/></g><path class="neo-arc" pathLength="1" d="M-9.5 7.5A9.5 15 0 0 1 9.5 7.5"/></g></g>`;
+const palSVG=()=>`<span class="pal" aria-hidden="true"><span class="neo-beat"><span class="neo-drop"><span class="neo-breath">
+  ${NEO_POSES.map(p=>`<img class="neo-l neo-body" data-p="${p}" src="${NEO_ART}${p}-body.webp" alt="" draggable="false">`).join('')}
+  <span class="neo-head">${NEO_POSES.map(p=>`<span class="neo-l neo-h" data-p="${p}"><img src="${NEO_ART}${p}-head.webp" alt="" draggable="false"><span class="neo-visor"><svg class="neo-rain" viewBox="0 0 384 384">${NEO_RAIN.map(r=>`<line x1="${r[0]}" x2="${r[0]}" y1="${-r[1]}" y2="0" stroke="url(#neoRain)" style="--rd:${r[2]}s;animation-delay:${r[3]}s"/>`).join('')}</svg></span></span>`).join('')}
+    <svg class="neo-face" viewBox="0 0 384 384"><g class="neo-gaze" filter="url(#neoGlow)">${neoEye(0)}${neoEye(1)}<g class="neo-voice">${[0,1,2,3,4].map(i=>`<rect class="neo-vb" x="${-17+i*8}" y="-6" width="4.5" height="12" rx="2.2"/>`).join('')}</g><path class="neo-tick" pathLength="1" d=""/></g></svg></span>
+  ${NEO_POSES.map(p=>`<img class="neo-l neo-front" data-p="${p}" src="${NEO_ART}${p}-front.webp" alt="" draggable="false">`).join('')}
+  </span></span></span><svg class="neo-doodle" viewBox="0 0 384 384"><g transform="translate(292 14)"><g class="neo-dl"></g></g></svg></span>`;
+
+const Pal=(()=>{ // one mood for every copy on the screen; each copy keeps its own eyes, blinks and gaze
   let base='calm',over=null,timer=0,talk=0,gx=innerWidth/2,gy=innerHeight/2;
-  const set=(p,m)=>{const d=MOODS[m];p.dataset.eye=d[0];p.dataset.brow=d[1];p.dataset.mood=m;p.querySelector('.pm').setAttribute('d',d[2]);p.style.setProperty('--tilt',d[3]+'deg');};
-  const paint=()=>document.querySelectorAll('.pal:not(.fixed)').forEach(p=>{const m=over||base;if(p.dataset.mood!==m)set(p,m);});
+  const still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||FAST;
+  const rand=(a,b)=>a+Math.random()*(b-a);
+  const BEATS={hop:[[{transform:'none'},{transform:'translateY(-7%)'},{transform:'none'}],{duration:500,easing:'cubic-bezier(.33,0,.2,1)'}],
+    greet:[[{transform:'none'},{transform:'translateY(-7%) rotate(-5deg)',offset:.35},{transform:'translateY(-2%) rotate(4deg)',offset:.7},{transform:'none'}],{duration:640,easing:'cubic-bezier(.33,0,.2,1)'}],
+    lean:[[{transform:'none'},{transform:'scale(1.05)'},{transform:'none'}],{duration:400,easing:'cubic-bezier(.22,1,.36,1)'}],
+    shake:[[{transform:'none'},{transform:'translateX(-3%)'},{transform:'translateX(3%)'},{transform:'translateX(-2%)'},{transform:'translateX(1%)'},{transform:'none'}],{duration:450,delay:100,easing:'ease-out'}],
+    squash:[[{transform:'none'},{transform:'scale(1.03,.95)'},{transform:'scale(.99,1.02)'},{transform:'none'}],{duration:420,easing:'cubic-bezier(.22,1,.36,1)'}]};
+  const beat=(p,kind)=>{if(!still()&&BEATS[kind])p.querySelector('.neo-beat').animate(...BEATS[kind]);};
+  function set(p,m){
+    const d=MOODS[m][0],was=p.dataset.mood&&MOODS[p.dataset.mood][0];
+    Object.assign(p.dataset,{mood:m,body:d.body,head:d.head,rain:d.rain,visor:d.visor||''});
+    p.classList.toggle('sway',!!d.sway);p.classList.toggle('red',!!d.red);p.style.setProperty('--breath',(d.breath||3.6)+'s');
+    const[hx,hy]=NEO_NECK[d.head],[bx,by]=NEO_NECK[d.body],h=p.querySelector('.neo-head');   // the head moves onto the body's neck, then tilts
+    h.style.transformOrigin=`${hx/3.84}% ${hy/3.84}%`;h.style.transform=`translate(${((bx-hx)/3.84).toFixed(2)}%,${((by-hy+(d.lift||0))/3.84).toFixed(2)}%) rotate(${d.nod||0}deg)`;
+    p.querySelector('.neo-drop').style.transform=d.drop?`translateY(${d.drop*100}%)`:'';
+    const eyes=p.querySelectorAll('.neo-eye');
+    NEO_EYES[d.head].forEach((e,i)=>{const g=eyes[i],[w,ht,dy,r]=neoBar(e,d.eyes,i),sl=g.querySelector('.neo-slant');
+      g.style.transform=`translate(${e[0]}px,${e[1]}px) rotate(${e[4]}deg)`;g.classList.toggle('arc',d.eyes==='happy');
+      sl.style.transform=`rotate(${r}deg)`;
+      Object.assign(g.querySelector('.neo-bar').style,{x:-w/2+'px',y:(-ht/2+dy)+'px',width:w+'px',height:ht+'px',rx:Math.min(w,ht)*.45+'px'});});
+    const c=NEO_EYES[d.head],cx=(c[0][0]+c[1][0])/2,cy=(c[0][1]+c[1][1])/2;
+    p.querySelector('.neo-voice').style.transform=`translate(${cx}px,${cy+36}px)`;
+    p.querySelector('.neo-tick').setAttribute('d',`M ${cx-15} ${cy+30} l 9 9 l 20 -19`);
+    const dl=p.querySelector('.neo-dl');if(dl.dataset.k!==(d.doodle||'')){dl.dataset.k=d.doodle||'';dl.innerHTML=d.doodle?NEO_DOODLES[d.doodle]:'';}
+    p._look=null;p._blinkAt=performance.now()+rand(1500,4000);
+    const posed=was&&was.body!==d.body;if(posed)beat(p,'squash');
+    if(d.beat&&was)setTimeout(()=>beat(p,d.beat),posed?120:0);
+  }
+  const all=()=>document.querySelectorAll('.pal:not(.fixed)');
+  const paint=()=>all().forEach(p=>{const m=over||base;if(p.dataset.mood!==m)set(p,m);});
   addEventListener('mousemove',e=>{gx=e.clientX;gy=e.clientY;});
-  setInterval(()=>{paint();document.querySelectorAll('.pal:not(.fixed)').forEach(p=>{const r=p.getBoundingClientRect(),dx=gx-r.left-r.width*.6,dy=gy-r.top-r.height*.5,d=Math.hypot(dx,dy)||1,u=p.dataset.eye==='up'?[1,-3]:[dx/d*2,dy/d*2.2];
-    p.querySelector('.pu').setAttribute('transform',`translate(${u[0].toFixed(1)} ${u[1].toFixed(1)})`);});},60);
-  return{set,get mood(){return over||base;},base(m){base=m;},
-    react(m,ms=1500){over=m;clearTimeout(timer);timer=setTimeout(()=>over=null,ms);paint();if(m==='happy'||m==='proud')document.querySelectorAll('.pal:not(.fixed)').forEach(p=>{p.classList.remove('hop');void p.getBoundingClientRect();p.classList.add('hop');});},
-    mouth(v){document.querySelectorAll('.pal .pt').forEach(t=>t.setAttribute('ry',(.8+Math.min(1,v)*3.4).toFixed(1)));},
-    talking(on,live){clearInterval(talk);document.body.classList.toggle('talking',on);if(on&&!live)talk=setInterval(()=>document.querySelectorAll('.pal .pt').forEach(t=>t.setAttribute('ry',1+Math.random()*4)),110);}};
+  /* eyes: follow the mouse, scan while thinking, look down when worried; each copy blinks at its own pace */
+  setInterval(()=>{paint();const now=performance.now(),calm=still();
+    document.querySelectorAll('.pal').forEach(p=>{const r=p.getBoundingClientRect();if(!r.width)return;
+      p.classList.toggle('small',r.width<48);
+      const d=MOODS[p.dataset.mood||'calm'][0];let x=0,y=0;
+      if(d.look==='mouse'&&!calm){const dx=gx-r.left-r.width*.62,dy=gy-r.top-r.height*.38,n=Math.hypot(dx,dy)||1,k=Math.min(1,n/160);x=dx/n*k*8;y=dy/n*k*6;}
+      else if(d.look==='scan'){if(!p._look||now>p._look.t)p._look={right:!(p._look&&p._look.right),t:now+rand(1100,1900)};x=p._look.right?6:-1;y=p._look.right?-5:-6;}
+      else if(d.look==='down')y=6;
+      p.querySelector('.neo-gaze').style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+      if(d.blink!==0&&!calm&&now>(p._blinkAt||0)){p._blinkAt=now+rand(2500,6000);p.classList.add('blink');
+        setTimeout(()=>{p.classList.remove('blink');if(Math.random()<.2)setTimeout(()=>{p.classList.add('blink');setTimeout(()=>p.classList.remove('blink'),90);},140);},90);}
+    });},60);
+  const mouth=v=>document.querySelectorAll('.pal .neo-vb').forEach((b,i)=>b.style.transform=`scaleY(${(.35+Math.min(1,v)*(1.6-Math.abs(i-2)*.35)).toFixed(2)})`);
+  return{set,mouth,get mood(){return over||base;},base(m){base=m;},
+    react(m,ms=1500){const same=(over||base)===m;over=m;clearTimeout(timer);timer=setTimeout(()=>over=null,ms);paint();
+      if(same&&MOODS[m][0].beat)all().forEach(p=>beat(p,MOODS[m][0].beat));},   // the same news twice still gets its beat
+    /* Neo has no mouth: the voice shows as a level meter on the visor, under the eyes */
+    talking(on,live){clearInterval(talk);document.body.classList.toggle('talking',on);if(on&&!live)talk=setInterval(()=>mouth(Math.random()),110);if(!on)mouth(0);}};
 })();
 
 const Buddy=(()=>{
-  const SZ=66,el=document.createElement('div');el.id='buddy';el.innerHTML=`<svg class="tri" width="22" height="22" viewBox="0 0 22 22"><g stroke-linejoin="round" stroke-linecap="round"><path d="M11 5 16.6 16.4 11 14 5.4 16.4z" fill="#fff" stroke="#fff" stroke-width="7.6"/><path d="M11 5 16.6 16.4 11 14 5.4 16.4z" fill="url(#arg)" stroke="url(#arg)" stroke-width="4"/></g></svg><div class="body"><div class="bob">${palSVG()}</div></div><span class="bub"><em></em><s></s><b></b></span>`;document.body.appendChild(el);
+  const SZ=66,el=document.createElement('div');el.id='buddy';el.innerHTML=`<svg class="tri" width="22" height="22" viewBox="0 0 22 22"><g stroke-linejoin="round" stroke-linecap="round"><path d="M11 5 16.6 16.4 11 14 5.4 16.4z" fill="#fff" stroke="#fff" stroke-width="7.6"/><path class="arrow" d="M11 5 16.6 16.4 11 14 5.4 16.4z" stroke-width="4"/></g></svg><div class="body"><div class="bob">${palSVG()}</div></div><span class="bub"><em></em><s></s><b></b></span>`;document.body.appendChild(el);
   const body=el.querySelector('.body'),tri=el.querySelector('.tri'),bub=el.querySelector('.bub'),txt=el.querySelector('em'),rest=el.querySelector('s'),act=el.querySelector('.bub b'),spot=document.getElementById('spot');
   let x=innerWidth/2,y=innerHeight/2,mx=x,my=y,mode='hidden',key=null,get=null,flight=0,typed=0;
   addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
@@ -51,7 +114,7 @@ const Buddy=(()=>{
   const draw=(lean=0,s=1,rot=-35)=>{el.style.transform=`translate(${x-6}px,${y-4}px)`;el.classList.toggle('up',y+SZ>innerHeight);tri.style.transform=`rotate(${rot}deg) scale(${s})`;body.style.transform=`rotate(${lean}deg) scale(${s})`;};
   const quiet=()=>{bub.className='bub';txt.textContent=rest.textContent='';act.innerHTML='';typed++;side=null;spot.style.display='none';};
   let side=null,looked=0;
-  /* four places around Zane; take the first that does not hide another button. Looked at a few times a second, not every frame. */
+  /* four places around Neo; take the first that does not hide another button. Looked at a few times a second, not every frame. */
   function place(){
     const w=bub.offsetWidth,h=bub.offsetHeight,n=mode==='point'&&get(),r=n&&n.getBoundingClientRect(),up=r?r.top-y-h-10:-h-6;
     const at={br:[SZ-2,18],bl:[-w-6,18],tr:[y+SZ>innerHeight?SZ:4,up],tl:[-w+20,up]};

@@ -1,0 +1,76 @@
+/* Neo's rig (character.js). Layers crossfade, the head springs onto each body's neck, the eyes are live shapes on the visor.
+   Only transform and opacity move. At under 48px Neo still changes pose and eyes, but drops doodles, rain and breath.
+   Reduced motion: every pose and eye change still shows, without movement. */
+.pal{position:relative;display:block;width:100%;height:100%}
+.pal :is(.neo-beat,.neo-drop,.neo-breath,.neo-head,.neo-l,.neo-visor),.neo-l img,.pal>.neo-beat img{position:absolute;inset:0;width:100%;height:100%}
+.neo-l img,img.neo-l{object-fit:contain;user-select:none}
+.neo-l{opacity:0;transition:opacity var(--dur-base) var(--ease-enter)}
+.pal[data-body=ready] [data-p=ready]:is(.neo-body,.neo-front),.pal[data-body=thinking] [data-p=thinking]:is(.neo-body,.neo-front),
+.pal[data-body=review] [data-p=review]:is(.neo-body,.neo-front),.pal[data-body=answered] [data-p=answered]:is(.neo-body,.neo-front),
+.pal[data-head=ready] .neo-h[data-p=ready],.pal[data-head=thinking] .neo-h[data-p=thinking],.pal[data-head=review] .neo-h[data-p=review],.pal[data-head=answered] .neo-h[data-p=answered]{opacity:1}
+.pal:not([data-body]) [data-p=ready]{opacity:1}
+.neo-head,.neo-drop{transition:transform 420ms var(--ease-spring)}
+.neo-beat{transform-origin:50% 92%}
+.neo-breath{transform-origin:50% 92%;animation:neo-breath var(--breath,3.6s) ease-in-out infinite}
+.pal.sway .neo-breath{animation:neo-breath var(--breath,3.6s) ease-in-out infinite,neo-sway 3.2s ease-in-out infinite}
+@keyframes neo-breath{50%{scale:.996 1.014}}
+@keyframes neo-sway{0%,100%{rotate:-1.2deg}50%{rotate:1.2deg}}
+
+/* the visor: code rain and the question pulse, cut to each head's visor */
+.neo-visor{mask-size:100% 100%;-webkit-mask-size:100% 100%}
+.neo-h[data-p=ready] .neo-visor{mask-image:url(assets/neo/ready-visor.webp);-webkit-mask-image:url(assets/neo/ready-visor.webp)}
+.neo-h[data-p=thinking] .neo-visor{mask-image:url(assets/neo/thinking-visor.webp);-webkit-mask-image:url(assets/neo/thinking-visor.webp)}
+.neo-h[data-p=review] .neo-visor{mask-image:url(assets/neo/review-visor.webp);-webkit-mask-image:url(assets/neo/review-visor.webp)}
+.neo-h[data-p=answered] .neo-visor{mask-image:url(assets/neo/answered-visor.webp);-webkit-mask-image:url(assets/neo/answered-visor.webp)}
+.neo-visor::after{content:"";position:absolute;inset:0;background:var(--neo-glow);opacity:0}
+.pal[data-visor=pulse] .neo-visor::after{animation:neo-pulse .8s .15s ease-out}
+@keyframes neo-pulse{40%{opacity:.5}}
+.neo-rain{mix-blend-mode:screen;opacity:.8;transition:opacity .3s ease-out}
+.neo-rain line{stroke-width:1.8;stroke-dasharray:2.2 3.4;animation:neo-rain var(--rd) linear infinite}
+.pal[data-rain=fast] .neo-rain line{animation-duration:calc(var(--rd) * .5)}
+.pal[data-rain=slow] .neo-rain line{animation-duration:calc(var(--rd) * 1.8)}
+.pal[data-rain=red] .neo-rain line{animation-duration:calc(var(--rd) * 3);stroke:var(--neo-eye-red)}
+.pal[data-rain=off] .neo-rain{opacity:0}
+.pal:is([data-rain=off],[data-rain=frozen],.small) .neo-rain line{animation-play-state:paused}
+.talking .pal:not(.fixed) .neo-rain{opacity:.3}
+@keyframes neo-rain{from{transform:translateY(80px)}to{transform:translateY(240px)}}
+
+/* eyes: bars that widen, slant, shut or turn into happy arcs; a level meter while Neo speaks; a tick when all is done */
+.neo-face{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.neo-gaze{transition:transform 180ms ease-out}
+.neo-eye{transition:transform 300ms var(--ease-spring)}
+.neo-lid,.neo-slant,.neo-vb{transform-box:fill-box;transform-origin:center}
+.neo-lid{transition:transform 120ms ease-out}.pal.blink .neo-lid{transform:scaleY(.12);transition-duration:60ms}
+.neo-slant{transition:transform var(--dur-base) var(--ease-enter)}
+.neo-bar{fill:var(--neo-eye);transition:x .2s,y .2s,width .2s,height .2s,rx .2s,opacity .2s,fill .3s;transition-timing-function:var(--ease-enter)}
+.pal.red .neo-bar{fill:var(--neo-eye-red)}
+.neo-eye.arc .neo-bar{opacity:0}
+.neo-arc{fill:none;stroke:var(--neo-eye);stroke-width:5.5;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:0;transition:stroke-dashoffset .28s var(--ease-enter),opacity .15s}
+.neo-eye.arc .neo-arc{stroke-dashoffset:0;opacity:1;transition-delay:.1s}
+.neo-voice{opacity:0;transition:opacity var(--dur-fast)}.talking .pal:not(.fixed) .neo-voice{opacity:1}
+.neo-vb{fill:var(--neo-glow);transform:scaleY(.35);transition:transform 90ms ease-out}
+.neo-tick{fill:none;stroke:var(--neo-glow);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:0}
+.pal[data-visor=tick] .neo-tick{opacity:1;animation:neo-draw .35s .3s var(--ease-enter) forwards}
+
+/* doodles beside the head: drawn in, then a small loop while the work goes on */
+.neo-doodle{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.pal.small .neo-doodle{display:none}
+.neo-ink{fill:none;stroke:var(--neo-ink);stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:neo-draw .32s var(--ease-enter) calc(.08s + var(--i) * .07s) forwards}
+.neo-ink.acc{stroke:var(--neo-accent)}.neo-ink.red{stroke:var(--neo-alert)}
+.neo-ink.fill{fill:var(--neo-accent);fill-opacity:0;animation:neo-draw .32s var(--ease-enter) calc(.08s + var(--i) * .07s) forwards,neo-fill .2s calc(.3s + var(--i) * .07s) forwards}
+.neo-dot{fill:var(--neo-ink);transform-box:fill-box;transform-origin:center;scale:0;animation:neo-pop .2s var(--ease-enter) calc(.12s + var(--i) * .07s) forwards}.neo-dot.red{fill:var(--neo-alert)}
+.neo-dl{transform-box:fill-box;transform-origin:center}
+.neo-dl[data-k=think]{animation:neo-float 2.4s .5s ease-in-out infinite}
+.neo-dl[data-k=zz]{animation:neo-zz 2.8s .5s ease-in-out infinite}
+.neo-dl[data-k=listen]{animation:neo-listen 1.4s .5s ease-in-out infinite}
+@keyframes neo-draw{to{stroke-dashoffset:0}}@keyframes neo-fill{to{fill-opacity:1}}@keyframes neo-pop{to{scale:1}}
+@keyframes neo-float{50%{translate:0 -3px}}@keyframes neo-zz{50%{translate:0 -6px;opacity:.5}}@keyframes neo-listen{50%{opacity:.45}}
+
+/* the pointer: Neo rides beside a cobalt arrow */
+#buddy .arrow{fill:var(--neo-pointer);stroke:var(--neo-pointer)}
+#buddy .body{left:12px;top:10px;width:60px;height:60px;overflow:visible;filter:drop-shadow(0 3px 6px #21263c40)}
+
+@media(prefers-reduced-motion:reduce){
+  .neo-breath,.neo-dl,.neo-rain line,.pal[data-visor=pulse] .neo-visor::after{animation:none!important}
+  .neo-ink,.neo-tick{animation:none!important;stroke-dashoffset:0}.neo-ink.fill{fill-opacity:1}.neo-dot{animation:none!important;scale:1}
+  .neo-head,.neo-drop,.neo-eye,.neo-gaze,.neo-slant{transition:none}}

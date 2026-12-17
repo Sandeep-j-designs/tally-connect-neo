@@ -166,29 +166,17 @@ input:focus{box-shadow:0 0 0 2px var(--inp)}
 #buddy{position:fixed;left:0;top:0;z-index:1600;pointer-events:none;display:none;transition:opacity .2s}
 #buddy .tri{position:absolute;left:0;top:0;overflow:visible;filter:drop-shadow(0 1px 3px #0b2a6680)}
 #buddy .body{position:absolute;left:16px;top:15px;width:48px;height:48px;filter:drop-shadow(0 3px 6px #0005)}
-#buddy.up .body{top:-44px}      /* at the bottom edge the cloud sits above its arrow */
+#buddy.up .body{top:-56px}      /* at the bottom edge Neo sits above its arrow */
 #buddy .bob{width:100%;height:100%;animation:bob 2.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-3px)}}
 #buddy.near .body{opacity:.25}#buddy.near .bub{opacity:.5}
 .bub{position:absolute;width:max-content;max-width:250px;background:#fff;color:var(--fg);font-size:14px;font-weight:600;line-height:20px;border-radius:8px;padding:10px 14px;opacity:0;transform:scale(.95);transition:transform .2s cubic-bezier(.23,1,.32,1),opacity .15s;box-shadow:0 0 0 1px #21263c1f,0 6px 20px #0b173d33}.bub s{text-decoration:none;visibility:hidden}
 .bub.on{opacity:1;transform:none}.bub em{font-style:normal}.bub b{display:flex;gap:6px;flex-wrap:wrap}.bub b button{pointer-events:auto;background:var(--p);color:#fff;border-radius:6px;padding:5px 10px;margin-top:8px;font-size:12px;font-weight:600}.bub b button+button{background:#fff;color:var(--p);border:1px solid var(--inp)}
-.pal{display:block;width:100%;height:100%;overflow:visible;transform:rotate(var(--tilt,0deg));transform-origin:60% 60%;transition:transform .3s}
-.pal .pb{fill:#fff;stroke:#fff;stroke-width:6;stroke-linejoin:round}
-.pal .pk{fill:#FF9FB2;opacity:0;transition:opacity .3s}.pal[data-mood=happy] .pk,.pal[data-mood=proud] .pk{opacity:.95}
-.pal .pe{display:none}.pal .pu{fill:#16233F}.pal .gl{fill:#fff;opacity:.85}.pal path.pe,.pal .pw{fill:none;stroke:#16233F;stroke-width:2.6;stroke-linecap:round}.pal .pw{display:none;stroke-width:2}
-.pal[data-eye=open] .open,.pal[data-eye=wide] .open,.pal[data-eye=up] .open{display:block}.pal[data-eye=smile] .smile,.pal[data-eye=closed] .closed{display:block}
-.pal[data-eye=wide] .open ellipse{ry:5.4px;rx:3.9px}
-.pal[data-brow=worry] .worry,.pal[data-brow=up] .up,.pal[data-brow=one] .one{display:block}
-.pal .lid{transform-origin:37px 32px;animation:wink 4.6s infinite}@keyframes wink{0%,95%,100%{transform:scaleY(1)}97.5%{transform:scaleY(.08)}}
-.pal .pm{fill:none;stroke:#16233F;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}.pal[data-mood=happy] .pm,.pal[data-mood=proud] .pm{fill:#16233F}
-.pal .pt{display:none;fill:#16233F}.talking .pal:not(.fixed) .pt{display:block}.talking .pal:not(.fixed) .pm{display:none}
-.pal.hop{animation:hop .6s}@keyframes hop{30%{transform:translateY(-22%) rotate(-6deg)}60%{transform:translateY(0) scale(1.06,.92)}}
-.pal[data-mood=sleepy]{animation:doze 3s ease-in-out infinite}@keyframes doze{50%{transform:rotate(7deg) translateY(3%)}}
 .conf{position:fixed;top:35%;width:9px;height:14px;z-index:1900;pointer-events:none;animation:conf 2.2s ease-out both}@keyframes conf{20%{opacity:1}to{transform:translate(var(--x),60vh) rotate(var(--r));opacity:0}}
 .hi{display:flex;gap:16px;align-items:center;margin:16px 0 20px}.hi .pal{width:64px;height:64px;flex:none}.hi h2{font-size:20px;line-height:28px;text-wrap:balance}.hi p{margin-top:4px;font-size:14px}
 .tdots i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--p);margin-right:4px;animation:blink 1s infinite}.tdots i:nth-child(2){animation-delay:.2s}.tdots i:nth-child(3){animation-delay:.4s}
 #sheet{position:fixed;inset:0;background:#0007;z-index:2100;display:none;align-items:center;justify-content:center;padding:20px}#sheet .dlg{width:min(860px,100%);max-height:100%;overflow:auto}
 .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:18px 14px}.grid>div{text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}.grid .pal{width:84px;height:84px}
-@media(prefers-reduced-motion:reduce){.pal,.pal *,#buddy .bob,.conf{animation:none!important}.now,.say.new,.dlg,.win,.pane,#mic.on{animation:none!important}#mic.on{outline:3px solid #3146b066}}
+@media(prefers-reduced-motion:reduce){#buddy .bob,.conf{animation:none!important}.now,.say.new,.dlg,.win,.pane,#mic.on{animation:none!important}#mic.on{outline:3px solid #3146b066}}
 #log{position:fixed;right:0;top:40px;bottom:0;width:380px;background:#fff;box-shadow:-8px 0 30px #0004;z-index:2000;padding:16px;overflow:auto;display:none}
 #log table{width:100%;border-collapse:collapse;margin-top:10px;font-size:12px}#log td{border-bottom:1px solid var(--line);padding:5px 4px;vertical-align:top}
 #toast{position:fixed;left:50%;bottom:52px;transform:translateX(-50%);background:#fff;border:1px solid var(--panel);box-shadow:0 8px 24px #0003;border-radius:8px;padding:10px 16px;z-index:1700;display:none;font-weight:600}

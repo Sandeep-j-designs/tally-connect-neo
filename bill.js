@@ -70,7 +70,7 @@ function billStep(){
   if(S.page==='desk'||S.page==='bill')return w('upload',8,'desk-upload',S.docs.length?'I couldn’t open that file. Try another one.':'Click Upload Documents');
   return w('desk',8,'side-desk','You’re connected! Now let’s do your first bill. Open Voucher Desk.');
 }
-/* under the step, in Zane's panel */
+/* under the step, in Neo's panel */
 function billNote(st){
   if(st.id==='pickbill')return`<div class="acts2"><button class="btn o" data-a="sample">Use a sample bill</button></div><p class="mut sm" style="margin-top:8px">Your bill is read on this computer. It isn’t sent anywhere.</p>`;
   if(st.id==='approve'){const c=checks(cur());return`<ul class="chk">${c.sort((a,b)=>a.ok-b.ok).map(x=>`<li class="${x.ok?'ok':'no'}">${ic(x.ok?'check':'triangle-alert',14)}<span>${esc(x.text)}</span></li>`).join('')}</ul>`;}
