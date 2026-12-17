@@ -10,7 +10,7 @@ besideBox=function(k,W,H){return k!=='web'&&stepBack()?{w:W-372,h:H-16}:besideSi
 
 /* what Neo changed, in words the person can check later */
 const DID=[[/^Tally connectivity turned on/,()=>'Set “TallyPrime acts as” to Both'],[/^Port (\d+) filled in by assistant/,m=>`Typed port ${m[1]} in the connector`],
-  [/^Connection test passed/,()=>'Tested the connection'],[/^Tally connected on port (\d+)/,m=>'Saved the connector’s configuration'],[/^Company opened in Tally/,()=>'Opened Inter Test in Tally']];
+  [/^Connection test passed/,()=>'Tested the connection'],[/^Tally connected on port (\d+)/,m=>'Saved the connector’s configuration'],[/^Company opened in Tally/,()=>'Opened Vardhan Precision Components in Tally']];
 const trackBeforeDrive=track;
 track=function(e){if(S&&S.mode==='auto'&&!S.paused)for(const[re,f]of DID){const m=e.match(re);if(m){(S.did=S.did||[]).push(f(m));break;}}trackBeforeDrive(e);};
 

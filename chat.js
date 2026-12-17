@@ -7,10 +7,10 @@ const inChat=()=>S.page==='welcome';                     // full size, inside th
 const asksNow=()=>S.chatSetup&&!S.ob.done;               // still on the two questions
 
 /* ---------- what got done: real events leave a tick in the chat ---------- */
-const NOTES=[[/^Tally connected on port/,()=>[STEPS[2][0],'Port '+S.con.field]],[/^Sync started/,()=>[STEPS[3][0],`Inter Test, ${(+S.vouchers).toLocaleString('en-IN')} vouchers per request`]],[/^Sync complete/,()=>[STEPS[4][0],'Accounts, vendors, customers and vouchers']],
+const NOTES=[[/^Tally connected on port/,()=>[STEPS[2][0],'Port '+S.con.field]],[/^Sync started/,()=>[STEPS[3][0],`${CO_SHORT}, ${(+S.vouchers).toLocaleString('en-IN')} vouchers per request`]],[/^Sync complete/,()=>[STEPS[4][0],'Accounts, vendors, customers and vouchers']],
   [/^Bill read in ([\d.]+s), (\d+)/,m=>['I read your bill',`${m[2]} fields in ${m[1]}`]],[/^Vendor added/,()=>['Vendor added']],[/^Bill approved/,()=>['Bill approved']]];
 function note(e){if(/^Sync complete/.test(e))forget();if(!S.mode&&!S.manual)return;for(const[re,f]of NOTES){const m=e.match(re);if(m){const[ok,sub]=f(m);if(/^(Tally|Sync)/.test(e))S.chat=S.chat.filter(x=>x.ok!==ok);S.chat.push({ok,sub});return;}}}
-const ticks=n=>{const sub=['','Signed in as '+myEmail(),'Port '+S.tally.port,'Inter Test','Accounts, vendors, customers and vouchers'];STEPS.slice(0,n).forEach((x,i)=>S.chat.push({ok:x[0],sub:sub[i]}));};   // steps already finished
+const ticks=n=>{const sub=['','Signed in as '+myEmail(),'Port '+S.tally.port,CO_SHORT,'Accounts, vendors, customers and vouchers'];STEPS.slice(0,n).forEach((x,i)=>S.chat.push({ok:x[0],sub:sub[i]}));};   // steps already finished
 
 /* ---------- the live step ---------- */
 const rowsHTML=r=>`<ol class="lrows">${r.map(([s,t,d,x])=>`<li class="${s}">${ck(s,18,s==='doing'&&!!x)}<div><b>${t}</b>${d?`<small>${d}</small>`:''}${x&&x!==true?x:''}</div></li>`).join('')}</ol>`;
@@ -30,7 +30,7 @@ function live(st){                                        // [key, small line, h
   }
   if(q)return['ask'+(q.key||q.id),'',esc(st.ask),btns(`<button class="btn" data-a="grant" data-v="${st.key||st.id}">${st.yes}</button>`,'<button class="btn o" data-a="mode" data-v="manual">I’ll do it</button>')];
   if(st.id==='connect'){const bad=!(+S.vouchers>=100&&+S.vouchers<=5000);
-    return['connect','',STEPS[3][0],`<p class="obt">I can see this company in Tally. Shall I connect it?</p><div class="cocard"><div class="coname">${ic('building-2',18)}<div><b>Inter Test</b><small>Open in Tally</small></div></div><label for="vou">Vouchers per request</label><input id="vou" type="number" inputmode="numeric" value="${esc(S.vouchers)}" aria-describedby="vouH"><small id="vouH">From 100 to 5,000. Choose fewer if Tally feels slow.</small></div>${btns(`<button class="btn" id="vgo" data-a="startSync" data-g="web-start" ${bad?'disabled':''}>Connect and start sync</button>`,'<button class="btn o" data-a="otherCo">Another company</button>')}`];}
+    return['connect','',STEPS[3][0],`<p class="obt">I can see this company in Tally. Shall I connect it?</p><div class="cocard"><div class="coname">${ic('building-2',18)}<div><b>${CO}</b><small>Open in Tally</small></div></div><label for="vou">Vouchers per request</label><input id="vou" type="number" inputmode="numeric" value="${esc(S.vouchers)}" aria-describedby="vouH"><small id="vouH">From 100 to 5,000. Choose fewer if Tally feels slow.</small></div>${btns(`<button class="btn" id="vgo" data-a="startSync" data-g="web-start" ${bad?'disabled':''}>Connect and start sync</button>`,'<button class="btn o" data-a="otherCo">Another company</button>')}`];}
   if(S.sync&&S.sync.phase<4){const off=!st.wait;
     return['sync'+(off?st.id:''),'',off?line(st):S.sync.paused?'The sync is paused':S.sync.phase<0?'Waiting for another sync to finish':STEPS[4][0],(off||S.sync.paused?'':`<p class="obt">${S.sync.phase<0?'Yours starts by itself after that.':'Keep Tally open. I’ll tell you here when it’s done.'}</p>`)+syncCard()];}
   if(st.done)return['done','',esc(st.say),billNote(st)];
@@ -126,7 +126,7 @@ function sendText(v){
 }
 Object.assign(A,{
   dlAgain:()=>toast('Downloaded again (simulated)'),
-  otherCo:()=>{S.tally.company=null;S.tally.menu=null;S.chat.push({me:1,t:'Another company'},{t:'Open it in Tally and I’ll pick it up here. In this prototype only Inter Test can be opened.'});delete S.grants.company;show('tally');}
+  otherCo:()=>{S.tally.company=null;S.tally.menu=null;S.chat.push({me:1,t:'Another company'},{t:'Open it in Tally and I’ll pick it up here. In this prototype only Vardhan Precision Components can be opened.'});delete S.grants.company;show('tally');}
 });
 /* the round button turns into send as soon as there is text, also before setup starts */
 $('#askIn').addEventListener('input',e=>$('.askrow').classList.toggle('typing',!Voice.listening&&!!e.target.value.trim()));

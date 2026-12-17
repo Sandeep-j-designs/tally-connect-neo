@@ -12,7 +12,7 @@ const THINGS=[ // what people say, the control, what it is called, question to a
   [/^(tally )?config\w*$/,'con-config','Tally Configuration'],
   [/^test( the)?( connection)?$/,'con-test','Test Connection'],
   [/^save( the)?( config\w*| port| it)?$/,'con-save','Save Configuration',()=>`Save port ${S.con.field} in the connector?`],
-  [/^inter ?test$/,'tally-co|web-connect','Inter Test'],
+  [/^vardhan( precision( components)?)?$/,'tally-co|web-connect','Vardhan Precision Components'],
   [/^connect( inter ?test| (my |the )?company)?$/,'web-connect','Connect'],
   [/^(start|begin)( the)? sync$|^sync( now)?$/,'web-start','Connect and start sync',()=>`Start the sync with ${S.vouchers} vouchers per request?`],
   [/^(enter|finish|enter ai accountant)$/,'web-enter','Enter AI Accountant'],

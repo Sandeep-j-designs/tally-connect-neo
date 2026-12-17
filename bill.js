@@ -1,9 +1,9 @@
 /* First bill: the Workbench, upload, review, Sync to Tally. Screens mirror aiaccountant-app-main
    (components/inbox, accounts-payable/tally/create-voucher, sync-management/initiate-sync-modal).
    The file is real: it comes from this computer and is read on this computer by ../bill-reader through serve.py. */
-const VENDORS=['City Electricals','Metro Couriers','Office Hub','Sample Stationers'];             // what a synced company would hold
-const LEDGERS=['Purchase Accounts','Printing & Stationery','Office Expenses','Repairs & Maintenance','Telephone & Internet','Travelling Expenses','Professional Fees','Staff Welfare','Discount Received'];
-const GUESS=[[/discount/,'Discount Received'],[/paper|toner|\bink\b|stationer|printer|\bfiles?\b|\bpens?\b/,'Printing & Stationery'],[/internet|broadband|telephone|mobile|recharge/,'Telephone & Internet'],[/travel|flight|hotel|taxi|\bcab\b/,'Travelling Expenses'],[/repair|mainten|clean|electric|service charge/,'Repairs & Maintenance'],[/audit|consult|legal|retainer|accounting|filing|professional|advis/,'Professional Fees'],[/\btea\b|coffee|biscuit|snack|pantry|water/,'Staff Welfare']];
+const VENDORS=['Chakan Fasteners','Deccan Bearings','Mahalaxmi Packaging Industries','Narmada Alloys & Metals','Pune Hydraulic Seals','Sahyadri Industrial Supplies'];   // Vardhan's suppliers, as in AI Accountant V2
+const LEDGERS=['Purchase Accounts','Packing Materials','Consumable Stores','Freight Inward','Printing & Stationery','Office Expenses','Repairs & Maintenance','Telephone & Internet','Travelling Expenses','Professional Fees','Staff Welfare','Discount Received'];
+const GUESS=[[/discount/,'Discount Received'],[/stretch film|strapping|packing|packag|carton|\bbox(es)?\b|tape/,'Packing Materials'],[/coolant|lubric|grease|cutting oil|insert|drill|consumable/,'Consumable Stores'],[/freight|cartage|transport|tempo/,'Freight Inward'],[/paper|toner|\bink\b|stationer|printer|\bfiles?\b|\bpens?\b/,'Printing & Stationery'],[/internet|broadband|telephone|mobile|recharge/,'Telephone & Internet'],[/travel|flight|hotel|taxi|\bcab\b/,'Travelling Expenses'],[/repair|mainten|clean|electric|service charge/,'Repairs & Maintenance'],[/audit|consult|legal|retainer|accounting|filing|professional|advis/,'Professional Fees'],[/\btea\b|coffee|biscuit|snack|pantry|water/,'Staff Welfare']];
 const ledgerFor=t=>(GUESS.find(g=>g[0].test(t.toLowerCase()))||[,'Purchase Accounts'])[1];
 const STATE={'01':'Jammu and Kashmir','02':'Himachal Pradesh','03':'Punjab','04':'Chandigarh','05':'Uttarakhand','06':'Haryana','07':'Delhi','08':'Rajasthan','09':'Uttar Pradesh','10':'Bihar','11':'Sikkim','12':'Arunachal Pradesh','13':'Nagaland','14':'Manipur','15':'Mizoram','16':'Tripura','17':'Meghalaya','18':'Assam','19':'West Bengal','20':'Jharkhand','21':'Odisha','22':'Chhattisgarh','23':'Madhya Pradesh','24':'Gujarat','26':'Dadra and Nagar Haveli and Daman and Diu','27':'Maharashtra','29':'Karnataka','30':'Goa','31':'Lakshadweep','32':'Kerala','33':'Tamil Nadu','34':'Puducherry','35':'Andaman and Nicobar Islands','36':'Telangana','37':'Andhra Pradesh','38':'Ladakh'};
 const inr=n=>(n<0?'-':'')+'₹'+Math.abs(n).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -151,7 +151,7 @@ async function readAll(id){                            // one at a time
 async function readDoc(d){
   const t=performance.now();let o=null,err='';
   /* the sample bill always reads the same way: the in-browser reader's own result, kept with the prototype */
-  const sample=d.name==='sample-bill.pdf'&&d.size===4334;
+  const sample=d.name==='sample-bill.pdf'&&d.size===167310;
   try{if(sample){await wait(2200);o=await(await fetch('assets/sample-bill.json')).json();}
     else if(LIVE)o=await WebBill.read(d.data,d.type);
     else{const r=await fetch('/api/bill',{method:'POST',headers:{'Content-Type':d.type},body:d.data}).catch(()=>null);   // serve.py, when it runs

@@ -31,7 +31,7 @@ function stepPane(i){
   if(i===2) return S.con.saved&&t.running
     ?`<div class="okbox"><i>${ic('check')}</i><div><div class="b">Tally Prime Detected on this machine</div><div class="sm">Gateway Server is running and accepting connections</div></div></div>`
     :`<div class="sect row" style="justify-content:flex-start"><span class="tile">${ic('refresh-cw',20)}</span><div><div class="b">${t.running?'Waiting for the connector to reach Tally':'Waiting for Tally Prime to open'}</div><div class="sm mut">This updates by itself.</div></div></div>`;
-  if(i===3) return `<div style="display:flex;flex-direction:column;gap:12px">${coRow('Sample Traders',true)}${coRow('Sample Foods',true)}${coRow('Demo Retail',true)}${t.company?coRow('Inter Test',S.connected):''}</div>
+  if(i===3) return `<div style="display:flex;flex-direction:column;gap:12px">${coRow('Sample Traders',true)}${coRow('Sample Foods',true)}${coRow('Demo Retail',true)}${t.company?coRow(CO,S.connected):''}</div>
     <div class="foot mut">Don't see your company? Open it in Gateway of Tally, and add to startup companies</div>`;
   return syncHTML();
 }
@@ -39,7 +39,7 @@ function syncHTML(){
   const y=S.sync;if(!y)return'';
   const t=S.tally, lost=y.phase<4&&(!t.running||!t.company), pct=y.phase<0?0:y.pct, done=y.phase>=4;
   const m=done?100:Math.min(100,Math.max(0,Math.round((pct-10)/45*100))), v=done?100:Math.max(0,Math.round((pct-55)/45*100));
-  return `<div class="cstrip">${[['Connector',0],['Tally',!t.running],['Inter Test',!t.company]].map(x=>`<div class="${x[1]&&!done?'off':''}"><i></i>${x[0]}</div>`).join('')}</div>
+  return `<div class="cstrip">${[['Connector',0],['Tally',!t.running],[CO_SHORT,!t.company]].map(x=>`<div class="${x[1]&&!done?'off':''}"><i></i>${x[0]}</div>`).join('')}</div>
   <div class="sect" style="padding:18px 16px;display:flex;flex-direction:column;gap:14px">
   <div class="stages">${['Preparing','Masters','Vouchers','Done'].map((n,i)=>{const d=done||i<y.phase||(i===0&&y.phase>=0);return `<div class="${d?'d':i===Math.max(1,y.phase)?'c':''}">${n}<span>${d?ic('check',12):''}</span></div>`;}).join('')}</div>
   <div class="prog"><i style="width:${pct}%"></i></div>
@@ -72,7 +72,7 @@ function webHTML(){
   let over='';
   if(S.downloaded&&!S.installed&&S.install<0) over+=`<div class="dl"><div class="row" style="justify-content:flex-start"><span class="tile">${ic('file-text',20)}</span><div><div class="b">AI_Accountant_Connector.exe</div><div class="sm mut">12 MB · Done</div></div></div><button class="btn" style="margin-top:10px;width:100%" data-a="openFile" data-g="open-file">Open file</button></div>`;
   if(S.voucherModal){const bad=!(+S.vouchers>=100&&+S.vouchers<=5000);
-    over+=`<div class="modal"><div class="dlg"><header>Connect Inter Test<button data-a="vBack" class="close" aria-label="Close">${ic('x',18)}</button></header><div class="c"><div>Choose how many historical vouchers Tally returns per request. The default is 1,000; a smaller size can reduce load on Tally.</div>
+    over+=`<div class="modal"><div class="dlg"><header>Connect ${CO_SHORT}<button data-a="vBack" class="close" aria-label="Close">${ic('x',18)}</button></header><div class="c"><div>Choose how many historical vouchers Tally returns per request. The default is 1,000; a smaller size can reduce load on Tally.</div>
     <div class="b" style="margin:14px 0 6px">Vouchers per request</div><input id="vou" type="number" value="${esc(S.vouchers)}" style="width:190px"><div class="mut sm" style="margin-top:6px">Enter a value from 100 to 5,000.</div>
     <div class="row" style="justify-content:flex-end;margin-top:18px"><button class="btn o" data-a="vBack">Back</button><button class="btn" id="vgo" data-a="startSync" data-g="web-start" ${bad?'disabled':''}>Connect and start sync</button></div></div></div></div>`;}
   if(S.upload)over+=uploadHTML();if(S.a2t)over+=a2tHTML();
@@ -83,29 +83,36 @@ function webHTML(){
   <div style="flex:1;min-height:0;display:flex;flex-direction:column;position:relative">${page}${over}</div>`;
 }
 
+/* the installer: what is being set up, the step it's on, and that nothing needs choosing */
+function instHTML(){
+  const p=Math.max(0,S.install),step=p<35?'Copying files':p<70?'Adding the link to Tally':p<100?'Creating shortcuts':'Starting the connector';
+  return `<div class="body inst"><div class="inst-h"><span class="inst-ico">${LOGO_B}</span><div><b>AI Accountant Connector</b><small>Version 1.2.60</small></div></div>
+  <div><div class="inst-s"><span>${step}…</span><span>${p}%</span></div><div class="prog"><i style="width:${p}%"></i></div></div><p class="inst-n">There’s nothing to choose. The connector opens by itself when it’s ready.</p></div>`;
+}
+/* The connector: AI Accountant's own desktop app, so it wears V2's type and colours. Same two screens and controls as before. */
 function conHTML(){
   const t=S.tally,c=S.con,live=c.saved&&t.running;
-  if(c.signing) return `<div class="body"><div class="login"><div><div class="logo" style="justify-content:center">${LOGO_B}AI Accountant</div><h2>Log In</h2><div class="mut sm">Log into AI Accountant to connect your tally</div><input value="${esc(myEmail())}" readonly><input type="password" value="••••••••••" readonly><button class="btn">Signing you in from your browser…</button></div></div></div>`;
-  const card=(name,open,last,syncing)=>`<div class="cc"><div class="row"><span class="row b" style="justify-content:flex-start;gap:6px">${ic('building-2',13)}${name}</span><span class="chip ${open?'':'bad'}">${ic(open?'check':'circle-x',11)}${open?'Opened':'Closed'} in Tally</span></div>
-    <div class="row" style="margin-top:8px"><span class="mut sm">Last sync: ${last}</span><span class="sync ${open?'':'dis'}">${ic('refresh-cw',11)}${syncing?'T2A syncing…':'Sync from Tally'}</span></div></div>`;
+  if(c.signing) return `<div class="body cx"><div class="cx-login"><span class="cx-mark">${LOGO_B}</span><h2>Signing you in</h2><p>Using the account you’re signed in with in your browser.</p><span class="cx-field">${esc(myEmail())}</span><span class="cx-busy">${ic('loader-circle',16,'spin')}Checking your account…</span></div></div>`;
+  const state=(ok,yes,no)=>`<span class="cx-pill ${ok?'ok':'bad'}"><i></i>${ok?yes:no}</span>`;
+  const card=(name,open,last,syncing)=>`<div class="cx-co"><div class="cx-co-h"><b>${name}</b>${state(open,'Open in Tally','Closed in Tally')}</div>
+    <div class="cx-co-f"><span>Last sync: ${last}</span><span class="cx-link ${open?'':'off'}">${ic('refresh-cw',12)}${syncing?'Syncing…':'Sync from Tally'}</span></div></div>`;
   let main;
-  if(c.tab==='config') main=`<h2 style="text-align:center">Tally Configuration</h2>
-    <div class="panel" style="margin-top:12px"><b>Current Configuration</b><div class="cols"><div class="panel"><div class="mut sm">Current URL</div>http://localhost</div><div class="panel"><div class="mut sm">Current Port</div>${c.saved?esc(c.field):'9000'}</div></div></div>
-    <h2 style="text-align:center;margin:16px 0 8px">Update Configuration</h2><div class="sm">Local Host</div><input value="http://localhost" readonly><div class="sm" style="margin-top:8px">Port</div><input id="port" value="${esc(c.field)}" data-g="con-port">
-    <div class="row" style="justify-content:center;margin-top:12px"><button class="btn cbtn" data-a="save" data-g="con-save">Save Configuration</button><button class="btn o cbtn" data-a="test" data-g="con-test">Test Connection</button></div>
-    ${c.tested===true?`<div class="panel row" style="margin-top:12px"><div><b>Tally</b><div class="sm" style="color:var(--ok)">Connected</div></div><span style="color:var(--ok)">●</span></div><div class="okbox" style="margin-top:8px">${ic('check')}Connection successful</div>`:c.tested===false?`<div class="okbox danger" style="margin-top:12px;background:var(--badbg)">${ic('circle-x')}Couldn’t reach Tally on port ${esc(c.field)}. Check Tally is open and the port matches.</div>`:''}
-    <div class="panel" style="margin-top:14px"><h4>${ic('info',14)}Configuration Help</h4><div class="sm mut" style="padding-top:8px">Port should be the port number your Tally Server runs on<br>• Open Tally Prime<br>• Go to F1: Help → Settings → Connectivity<br>• Select Client/Server Configuration<br>• TallyPrime acts as: Both<br>• Enable ODBC: Yes</div></div>`;
+  if(c.tab==='config') main=`<header class="cx-h"><div><h2>Tally configuration</h2><p>Where the connector finds TallyPrime on this computer.</p></div>${state(c.tested===true||live,'Tally connected','Not connected')}</header>
+    <section class="cx-card"><h3>Current configuration</h3><dl class="cx-kv"><div><dt>URL</dt><dd>http://localhost</dd></div><div><dt>Port</dt><dd>${c.saved?esc(c.field):'9000'}</dd></div></dl></section>
+    <section class="cx-card"><h3>Update configuration</h3><div class="cx-form"><label>Local host<input value="http://localhost" readonly></label><label for="port">Port<input id="port" value="${esc(c.field)}" data-g="con-port" inputmode="numeric"></label></div>
+    ${c.tested===true?`<p class="cx-note ok">${ic('check',14)}Connection successful. Tally answers on port ${esc(c.field)}.</p>`:c.tested===false?`<p class="cx-note bad">${ic('circle-x',14)}Couldn’t reach Tally on port ${esc(c.field)}. Check that Tally is open and the port matches.</p>`:''}
+    <div class="cx-acts"><button class="btn o cbtn" data-a="test" data-g="con-test">Test connection</button><button class="btn cbtn" data-a="save" data-g="con-save">Save configuration</button></div></section>
+    <section class="cx-help"><h3>${ic('info',14)}Finding the port in Tally</h3><ol><li>Open TallyPrime</li><li>Go to F1: Help → Settings → Connectivity</li><li>Choose Client/Server configuration</li><li>Set TallyPrime acts as to Both, and Enable ODBC to Yes</li><li>Note the port, and enter it above</li></ol></section>`;
   else{
     const run=S.sync&&S.sync.phase<4;
-    main=`<div class="row"><h2>Connection Status</h2><span>Tally <span style="color:${live?'var(--ok)':'var(--bad)'}">● ${live?'Connected':'Disconnected'}</span></span></div>
-    <div class="row" style="margin-top:12px"><input placeholder="Search for Companies"><button class="btn o cbtn">${ic('refresh-cw',14)}Refresh</button></div>
-    <div class="cols"><div class="panel"><h4>${ic('monitor-check',14)}Integrated Companies</h4>${card('Demo Retail',live,'11 mins ago · Completed')}${card('Sample Traders',live,'15 mins ago · Completed')}${S.connected?card('Inter Test',live&&!!t.company,run?'—':'just now · Completed',run):''}${card('Old Demo Co',false,'—')}</div>
-    <div class="panel"><h4>${ic('monitor-x',14)}Non Integrated Companies</h4><p class="sm mut" style="padding-top:8px">These companies are not yet integrated. Open them in Tally Gateway and complete the integration from the AI Accountant Web Application</p>
-    ${live&&t.company&&!S.connected?`<div class="cc"><div class="row"><span class="row b" style="justify-content:flex-start;gap:6px">${ic('building-2',13)}Inter Test</span><span class="chip">${ic('check',11)}Opened in Tally</span></div><button class="btn o cbtn" style="margin-top:8px;width:100%" data-a="toWeb">Connect in web app</button></div>`:'<p class="sm mut" style="text-align:center;padding:40px 0">No non-integrated companies found</p>'}</div></div>`;
+    main=`<header class="cx-h"><div><h2>Connection status</h2><p>Companies open in Tally, and whether they sync with AI Accountant.</p></div>${state(live,'Tally connected','Tally disconnected')}</header>
+    <div class="cx-tools"><span class="cx-search">${ic('search',14)}<input placeholder="Search companies" aria-label="Search companies"></span><button class="btn o cbtn">${ic('refresh-cw',14)}Refresh</button></div>
+    <div class="cx-cols"><section><h3>Syncing with AI Accountant</h3>${card('Demo Retail',live,'11 mins ago')}${card('Sample Traders',live,'15 mins ago')}${S.connected?card(CO,live&&!!t.company,run?'in progress':'just now',run):''}${card('Old Demo Co',false,'—')}</section>
+    <section><h3>Not connected yet</h3>${live&&t.company&&!S.connected?`<div class="cx-co"><div class="cx-co-h"><b>${CO}</b>${state(true,'Open in Tally','')}</div><button class="btn o cbtn" data-a="toWeb">Connect in AI Accountant</button></div>`:'<p class="cx-empty">Open a company in Tally’s Gateway, then connect it from AI Accountant in your browser.</p>'}</section></div>`;
   }
-  return `<div class="body"><div class="cwrap"><div class="cside"><div class="cbrand"><div>${LOGO_B}AI Accountant</div><span class="sm mut">Tally Connector v1.2.60</span></div>
-  <button class="${c.tab==='status'?'on':''}" data-a="tab" data-v="status">${ic('monitor',14)}Connection Status</button><button class="${c.tab==='config'?'on':''}" data-a="tab" data-v="config" data-g="con-config">${ic('settings',14)}Tally Configuration</button>
-  <div class="row sm" style="margin-top:auto;padding:0 6px"><span style="overflow:hidden;text-overflow:ellipsis">${esc(myEmail())}</span> ${ic('copy',13)}</div><button>${ic('log-out',14)}Log out</button></div><div class="cmain">${main}</div></div></div>`;
+  return `<div class="body cx"><div class="cwrap"><nav class="cside" aria-label="Connector"><div class="cbrand">${LOGO_B}<div><b>AI Accountant</b><small>Tally Connector · v1.2.60</small></div></div>
+  <button class="${c.tab==='status'?'on':''}" data-a="tab" data-v="status">${ic('monitor',16)}Connection status</button><button class="${c.tab==='config'?'on':''}" data-a="tab" data-v="config" data-g="con-config">${ic('settings',16)}Tally configuration</button>
+  <div class="cx-me"><span class="cx-av">${esc((S.ob.name||'S')[0].toUpperCase())}</span><span>${esc(myEmail())}</span>${ic('copy',14)}</div><button class="cx-out">${ic('log-out',16)}Log out</button></nav><div class="cmain">${main}</div></div></div>`;
 }
 
 /* Tally: coordinates are pixels in the screenshot; y0 is where the Tally app starts inside it. */
@@ -121,13 +128,13 @@ function tallyHTML(){
     o+=hs(170,40,84,32,'data-a="menu" data-v="company" data-g="tally-company"')+hs(1288,y0===3?12:40,80,32,'data-a="menu" data-v="help" data-g="tally-help"');
   }
   if(!m&&!t.cfg) [['Demo Retail',212,1],['Demo Retail',268],['Sample Traders',284],['Sample Foods',300]].forEach(([n,y,b])=>o+=ov(20,y,180,17,b?`<b>${n}</b>`:n,'padding-left:6px'));
-  if(!m&&!t.cfg&&t.company) o+=ov(20,324,605,18,'Inter Test<span style="margin-left:auto">1-Apr-27</span>','background:#fff;padding-left:6px');
+  if(!m&&!t.cfg&&t.company) o+=ov(20,324,605,18,CO+'<span style="margin-left:auto">1-Apr-27</span>','background:#fff;padding-left:6px');
   if(m==='help') o+=hs(1176,155,264,18,'data-a="menu" data-v="settings" data-g="tally-settings"');
   if(m==='settings') o+=hs(1033,328,138,18,'data-a="menu" data-v="connectivity" data-g="tally-connectivity"');
   if(m==='connectivity') o+=hs(375,193,544,18,'data-a="cfg" data-g="tally-cs"')+hs(1272,73,20,18,'data-a="esc"');
   if(m==='company') o+=hs(174,135,234,18,'data-a="menu" data-v="select" data-g="tally-select"');
   if(m==='select') for(let i=0;i<31;i++) o+=ov(299,304+i*16,320,16,'Sample Company '+String(i+1).padStart(2,'0'),'padding-left:6px');
-  if(m==='select') o+=ov(291,288,708,17,'<b>Inter Test</b><span style="margin-left:36%"><i>(100079)</i></span><i style="margin-left:auto;padding-right:6px">1-Apr-26 to 31-Mar-27</i>','background:#FDC53A;padding-left:14px;cursor:pointer','data-a="company" data-g="tally-co"')+hs(1272,71,20,18,'data-a="esc"');
+  if(m==='select') o+=ov(291,288,708,17,'<b>'+CO+'</b><span style="margin-left:36%"><i>(100079)</i></span><i style="margin-left:auto;padding-right:6px">1-Apr-26 to 31-Mar-27</i>','background:#FDC53A;padding-left:14px;cursor:pointer','data-a="company" data-g="tally-co"')+hs(1272,71,20,18,'data-a="esc"');
   if(t.cfg){
     o+=ov(687,456,84,16,`<b>${t.acts}</b>`,'background:#FCE9A8;padding-left:3px');
     o+=ov(688,475,70,15,`<b>${t.acts==='Both'?'Yes':'No'}</b>`,'background:#fff;padding-left:1px');

@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="v2.css">
 <link rel="stylesheet" href="drive.css">
 <link rel="stylesheet" href="desktop.css">
+<link rel="stylesheet" href="connector.css">
 <link rel="stylesheet" href="neo-chat.css">
 <link rel="stylesheet" href="v2app.css">
 </head>
@@ -86,7 +87,7 @@ function fresh(){
   const off=$('#sOff').checked, port=String($('#sPort').value||9000), shut=$('#sCo').checked;
   return {run:++run,mode:null,focus:'web',wins:{web:{open:true,x:94,y:8},connector:{open:false,x:230,y:70},tally:{open:false,x:60,y:16},installer:{open:false,x:9999,y:150}},
     page:'login',ob:newOb(),chatSetup:false,manual:false,settling:false,downloaded:false,install:-1,installed:false,
-    tally:{running:false,menu:null,cfg:false,acts:off?'None':'Both',port,seen:false,company:shut?null:'Inter Test'},
+    tally:{running:false,menu:null,cfg:false,acts:off?'None':'Both',port,seen:false,company:shut?null:CO},
     con:{tab:'status',field:'9000',tested:null,saved:false,signing:false},
     voucherModal:false,vouchers:'1000',connected:false,sync:null,grants:{},chat:[],thinking:false,pats:0,log:[],docs:[],nextDoc:0,doc:null,upload:null,a2t:null,tab:'all',del:false,typing:'',vendors:[...VENDORS],queued:$('#sQ').checked};
 }
@@ -125,17 +126,17 @@ function nextStep(){
     return {id:'save',plan:3,win:'connector',target:'con-save',say:'Save the configuration'};
   }
   if(!t.company) return companyStep(4);
-  return {id:'connect',plan:5,chat:true,user:true,target:'web-start',say:'Connect Inter Test'};
+  return {id:'connect',plan:5,chat:true,user:true,target:'web-start',say:'Connect Vardhan Precision Components'};
 }
 function companyStep(plan){
-  const t=S.tally, st=(id,target,say)=>({id,plan,win:'tally',target,say,key:'company',ask:'Which company should I open in Tally?',yes:'Inter Test'});
-  if(t.menu==='select') return st('pick','tally-co','Pick Inter Test');
+  const t=S.tally, st=(id,target,say)=>({id,plan,win:'tally',target,say,key:'company',ask:'Which company should I open in Tally?',yes:'Vardhan Precision Components'});
+  if(t.menu==='select') return st('pick','tally-co','Pick Vardhan Precision Components');
   if(t.menu==='company') return st('sel','tally-select','Choose Select');
   return st('comp','tally-company','Click K: Company');
 }
 
 /* ---------- rendering (screens are in views.js) ---------- */
-const META={web:['Browser',1060,800],connector:['AI Accountant',780,540],tally:['TallyPrime',1240,744],installer:['AI Accountant Connector Setup',390,190]};
+const META={web:['Browser',1060,800],connector:['AI Accountant',860,580],tally:['TallyPrime',1240,744],installer:['AI Accountant Connector Setup',440,236]};
 function render(){
   stage();
   const d=$('#desk'),W=d.clientWidth,H=d.clientHeight-44, box=$('#wins'),next=beside();
@@ -150,7 +151,7 @@ function render(){
     if(w.max&&!bx){if(k==='tally'){ht=H;wd=Math.min(W,(H-32)*1442/827);}else{wd=W;ht=H;}L=Math.round((W-wd)/2);T=0;}
     el.style.width=wd+'px';el.style.height=ht+'px';el.style.left=L+'px';el.style.top=T+'px';el.classList.toggle('max',!!w.max&&!bx);el.classList.toggle('min',!!w.min);el.inert=!!w.min;
     const icon={tally:'<i class="wico tally">T</i>',connector:`<i class="wico">${LOGO_B}</i>`,installer:`<i class="wico">${LOGO_B}</i>`}[k];
-    const html=k==='web'?webHTML():`<div class="tbar">${icon}${title}${k==='installer'?'':winCtl(k,title)}</div>`+(k==='connector'?conHTML():k==='tally'?tallyHTML():`<div class="body" style="padding:22px"><h3>Installing…</h3><div class="prog"><i style="width:${Math.max(0,S.install)}%"></i></div><p class="mut">No choices to make. It opens by itself when done.</p></div>`);
+    const html=k==='web'?webHTML():`<div class="tbar">${icon}${title}${k==='installer'?'':winCtl(k,title)}</div>`+(k==='connector'?conHTML():k==='tally'?tallyHTML():instHTML());
     const v=k==='web'?el._v||(el._v=el.appendChild(Object.assign(document.createElement('div'),{className:'webview'}))):el;   // the chat sits next to the page, so a redraw never touches it
     if(el._h!==html){const view=k==='web'?S.page+S.voucherModal+S.install+!!S.sync+S.connected+S.con.saved+S.doc+S.del+(S.upload?'u'+!!S.upload.files+!!S.upload.done:'')+(S.a2t?S.a2t.state:''):k,same=el._view===view,pct=v.querySelector('.prog i')?.style.width;el.classList.toggle('still',same);el._view=view;
       const at=v.contains(document.activeElement)&&(document.activeElement.id||document.activeElement.dataset.g),car=at&&document.activeElement.selectionStart,sc=[...v.querySelectorAll('.body')].map(b=>same||!S.doc?b.scrollTop:0);v.innerHTML=el._h=html;v.querySelectorAll('.body').forEach((b,i)=>b.scrollTop=sc[i]||0);
@@ -196,7 +197,7 @@ const A={
   pause:()=>{S.sync.paused=!S.sync.paused;track(S.sync.paused?'Sync paused':'Sync resumed');},
   cancelSync:()=>{S.sync=null;S.connected=false;track('Sync cancelled');S.chat=S.chat.filter(x=>x.ok!==STEPS[3][0]);if(S.chatSetup)S.chat.push({me:1,t:'Cancel sync'},{t:'I’ve stopped the sync. Nothing changed in Tally.'});},
   accept:()=>{S.tally.cfg=false;},
-  company:()=>{S.tally.company='Inter Test';S.tally.menu=null;track('Company opened in Tally');},
+  company:()=>{S.tally.company=CO;S.tally.menu=null;track('Company opened in Tally');},
   webConnect:()=>{S.voucherModal=true;},
   vBack:()=>{S.voucherModal=false;},
   toWeb:()=>show('web'),
@@ -222,7 +223,7 @@ const A={
     s.querySelectorAll('.pal').forEach(p=>Pal.set(p,p.dataset.m));},
   logToggle:()=>{const l=$('#log');l.style.display=l.style.display==='block'?'none':'block';},
   reset:()=>{forget();boot();},
-  skipBill:()=>{boot();Object.assign(S,{downloaded:true,installed:true,install:100,connected:true,sync:{phase:4,pct:100},page:'dash',mode:'manual',chatSetup:true,ob:demoOb()});ticks(5);Object.assign(S.con,{field:S.tally.port,tested:true,saved:true});Object.assign(S.tally,{running:true,seen:true,acts:'Both',company:'Inter Test'});S.wins.tally.open=true;track('Skipped to the first bill');render();focusWin('web');},
+  skipBill:()=>{boot();Object.assign(S,{downloaded:true,installed:true,install:100,connected:true,sync:{phase:4,pct:100},page:'dash',mode:'manual',chatSetup:true,ob:demoOb()});ticks(5);Object.assign(S.con,{field:S.tally.port,tested:true,saved:true});Object.assign(S.tally,{running:true,seen:true,acts:'Both',company:CO});S.wins.tally.open=true;track('Skipped to the first bill');render();focusWin('web');},
   skip:()=>{boot();Object.assign(S,{page:'welcome',chatSetup:true,ob:demoOb(),mode:'auto',downloaded:true,installed:true,install:100});ticks(2);track('Skipped to Tally setup');}
 };
 function installed(){

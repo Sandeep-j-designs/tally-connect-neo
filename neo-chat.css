@@ -24,10 +24,19 @@ p.obh,.full p.obh,#ai:not(.full) p.obh{font-size:15px;line-height:1.6;font-weigh
 .nask h3.obh,.full .nask h3.obh,#ai:not(.full) .nask h3.obh{font-size:15px;line-height:22px;font-weight:600;letter-spacing:0;color:var(--fg)}
 .nask .obq{gap:8px}
 .nask .btn,.full .nask .btn,#ai:not(.full) .nask .btn{height:36px;padding:0 14px;border-radius:var(--rb);font-size:14px}
+/* answers: a number key, what it is, and what happens next; the arrow says it moves on */
+.nask{padding:20px;gap:14px}
 .nask .obo{gap:8px}
-.nask .obo button,.full .nask .obo button{min-height:48px;padding:10px 14px;gap:12px;border:1px solid var(--line);border-radius:var(--rb);background:#fff;box-shadow:none;font-size:14px}
-.nask .obo button:hover,.full .nask .obo button:hover{background:var(--acc);border-color:var(--p)}
-.nask .obo b,.full .nask .obo b{font-size:14px;line-height:20px;font-weight:500}
+.nask .obo button,.full .nask .obo button{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;min-height:60px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:none;text-align:start;transition:background-color var(--dur-fast) var(--ease-enter),border-color var(--dur-fast) var(--ease-enter)}
+.nask .obo kbd{width:26px;height:26px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:7px;background:var(--section);color:var(--mut);font:600 12px/1 var(--font);transition:inherit}
+.nask .obo b,.full .nask .obo b{display:block;font-size:15px;line-height:22px;font-weight:500;color:var(--fg)}
+.nask .obo small,#ai .nask .obo small{display:block;font-size:13px;line-height:18px;color:var(--mut)}
+.nask .obo button>.ic{color:var(--p);opacity:0;transform:translateX(-4px);transition:opacity var(--dur-fast) var(--ease-enter),transform var(--dur-fast) var(--ease-enter)}
+.nask .obo button:hover,.full .nask .obo button:hover,.nask .obo button:focus-visible{background:var(--acc);border-color:var(--p)}
+.nask .obo button:hover kbd,.nask .obo button:focus-visible kbd{border-color:var(--p);background:#fff;color:var(--p)}
+.nask .obo button:hover>.ic,.nask .obo button:focus-visible>.ic{opacity:1;transform:none}
+.nask .obo button:active{transform:scale(.99)}
+.obk{font-size:13px;line-height:18px;color:var(--mut)}
 .nask .lrows li{padding:8px 0}.nask .lrows li:last-child{border-bottom:0}
 .nask .cocard{padding:0;border:0;background:none}   /* no card inside the card */
 
@@ -69,4 +78,4 @@ p.obh,.full p.obh,#ai:not(.full) p.obh{font-size:15px;line-height:1.6;font-weigh
 .chips button{height:32px;padding:0 12px;border:1px solid var(--line);border-radius:var(--rb);background:#fff;color:var(--mut);font-size:13.5px}
 .chips button:hover{background:#fff;border-color:var(--p);color:var(--p)}
 .hint{color:var(--mut2)}.hint:empty{display:none}
-@media(prefers-reduced-motion:reduce){.wlog summary>.ic:last-child{transition:none}}
+@media(prefers-reduced-motion:reduce){.wlog summary>.ic:last-child,.nask .obo button,.nask .obo button>.ic{transition:none;transform:none}}

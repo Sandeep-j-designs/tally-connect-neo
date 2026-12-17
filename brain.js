@@ -5,7 +5,7 @@ const LINES={download:'Let’s install the connector.',openfile:'Open the file y
   opentally:'Let’s open TallyPrime. It’s in the taskbar.',help:'Now let’s find your port. Click F1: Help.',set:'Good. Now choose Settings.',conn:'Now Connectivity, at the bottom.',
   cs:'Open Client/Server configuration.',both:'Tally can’t share its data yet. Set this to Both.',tab:'Now tell the connector. Open Tally Configuration.',
   test:'Let’s check it works. Click Test Connection.',save:'It works! Save it so you never do this again.',
-  comp:'Last thing in Tally. Click K: Company.',sel:'Choose Select.',pick:'There it is. Pick Inter Test.',back:'Back to the setup page.',
+  comp:'Last thing in Tally. Click K: Company.',sel:'Choose Select.',pick:'There it is. Pick Vardhan Precision Components.',back:'Back to the setup page.',
   connect:'Found your company! Click Connect.',start:'Your choice: pick how many vouchers per request, then start.',enter:'All done! Come on in.',reopen:'Tally closed, so the sync paused. Open it again here.',
   desk:'You’re connected! Now let’s do your first bill. Open the Workbench.',desk2:'Go back to the Workbench.',vview:'Your bill is here. Switch to Voucher view to open it.',upload:'Click Upload documents.',pickbill:'Choose a bill from your computer, or drop it here.',updone:'It’s uploaded. Click Done.',openbill:'I’ve read it. Click the file to check it.',
   a2t:'Approved! Now click Sync to Tally to send it.',a2tgo:'Click Sync to Tally.',a2tdone:'It’s in Tally. Click Done.',reopen2:'Open Tally so I can send the bill.'};

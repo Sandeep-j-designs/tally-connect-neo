@@ -3,7 +3,8 @@
    Then the same chat carries on with the connector, Tally, the sync and the first bill. */
 const SAVE='zane.onboarding.1';
 const newOb=()=>({step:0,name:'',first:'',last:'',email:'',pw:'',terms:false,show:false,sso:'',err:{},biz:'',goal:'',where:'',sent:false,ca:'',mode:'auto',qa:[],busy:false,done:false});
-const bizName=()=>S.connected?'Inter Test':S.ob&&S.ob.biz||'My company';   // a guess from the email until Tally tells us
+const CO='Vardhan Precision Components Pvt Ltd',CO_SHORT='Vardhan Precision Components';   // the company in AI Accountant V2
+const bizName=()=>S.connected?CO_SHORT:S.ob&&S.ob.biz||'My company';   // a guess from the email until Tally tells us
 const myEmail=()=>S.ob&&S.ob.email||'you@yourcompany.com';
 
 /* the name in a work email is a first guess, until Tally gives the real one; a personal email tells us nothing */
@@ -12,16 +13,22 @@ function guessBiz(e){const d=(e.split('@')[1]||'').split('.')[0];return !d||/^(g
 const GOALS=[['bills','Record purchase bills','file-text',/bill|purchase|vendor/i,''],['bank','Match my bank statement','landmark',/bank|statement|reconcil/i,'match your bank statement, under Banking'],['sales','Create sales invoices','shopping-cart',/sale|invoice|customer/i,'create sales invoices, under Sales']];
 const WHERE=[['here','Yes, on this computer','monitor',/^(yes|yeah|yep|haan)\b|\b(this|here|same)\b/i],['other','No, on another computer','monitor-check',/^no\b|\b(other|another|office|server)\b/i],['cloud','It’s on the cloud','cloud',/cloud|hosted|remote/i],['ca','My accountant has it','user-plus',/accountant|\bca\b/i]];
 const label=(list,v)=>(list.find(x=>x[0]===v)||[0,v])[1];
+const NEXT={bills:'I read each bill and fill in the voucher for Tally',bank:'I match each line to the entries in your books',sales:'From your orders or a sheet, ready to send',
+  here:'We’ll connect it right now',other:'I’ll email you a link to open there',cloud:'Our team helps you connect it',ca:'Invite them, and they connect it'};
+const opt=(a,g,i)=>`<button data-a="${a}" data-v="${g[0]}"><kbd>${i+1}</kbd><span><b>${g[1]}</b><small>${NEXT[g[0]]}</small></span>${ic('arrow-right',16)}</button>`;
+/* while Neo asks, 1–4 picks an answer, unless you're typing */
+document.addEventListener('keydown',e=>{if(!asksNow()||!/^[1-9]$/.test(e.key)||e.metaKey||e.ctrlKey||e.altKey)return;const f=e.target.closest('input,textarea,select');if(f&&(f.id!=='askIn'||f.value))return;
+  const b=document.querySelectorAll('#tin .obturn.now .obo button')[+e.key-1];if(b){e.preventDefault();b.click();}});
 
 /* ---------- what Neo asks, what the user answered, and the controls ---------- */
 const OB=[null,
  {ask:o=>[`Hi${o.name?' '+esc(o.name.split(' ')[0]):''}, I’m ${NAME}. I’ll set up AI Accountant with you, and I’ll stay with you after that.`,'What would you like off your plate first?'],
   said:o=>label(GOALS,o.goal),
-  ui:()=>`<div class="obo">${GOALS.map(g=>`<button data-a="obGoal" data-v="${g[0]}"><b>${g[1]}</b></button>`).join('')}</div><p class="mut sm">Something else? Type it below.</p>`},
+  ui:()=>`<div class="obo">${GOALS.map((g,i)=>opt('obGoal',g,i)).join('')}</div><p class="obk">Press 1–3, or type your own answer below.</p>`},
  {ask:o=>[o.goal==='bills'?'We’ll do your first bill together as soon as Tally is connected.':'I’ll remember that. Once Tally is connected, we’ll do one bill so you can see an entry reach Tally. Yours comes right after.','Is TallyPrime installed on this computer?'],
   said:o=>o.where?label(WHERE,o.where):'',
   ui:o=>{
-   if(!o.where||o.where==='here')return `<div class="obo">${WHERE.map(g=>`<button data-a="obWhere" data-v="${g[0]}"><b>${g[1]}</b></button>`).join('')}</div>`;
+   if(!o.where||o.where==='here')return `<div class="obo">${WHERE.map((g,i)=>opt('obWhere',g,i)).join('')}</div><p class="obk">Press 1–4, or type your answer below.</p>`;
    const T={other:['The connector has to go on the computer that has Tally. I’ll email you a link. Open it there and we’ll carry on from this point.','Email me the link',`Sent to ${esc(o.email)}. Open it on the computer that has Tally.`],cloud:['Cloud Tally needs a short setup with our team. I’ll pass on what you’ve told me, so you won’t repeat it.','Ask the team to contact me',`Sent. They’ll write to ${esc(o.email)}.`],ca:['No problem. Your accountant can connect Tally and you’ll both see the same books. What’s their email?','Send the invite','Invite sent. I’ll tell you when they’ve connected Tally.']}[o.where];
    if(o.sent)return `<div class="say me">${label(WHERE,o.where)}</div><p class="obt">${T[2]}</p><p class="mut sm">In this prototype nothing is really sent.</p><div class="obq"><button class="btn" data-a="obWhere" data-v="here">I’m on that computer now</button><button class="btn o" data-a="obWhere" data-v="">Choose again</button></div>`;
    return `<div class="say me">${label(WHERE,o.where)}</div><p class="obt">${T[0]}</p><form class="obf" data-f="obSend">${o.where==='ca'?`<input id="obCa" type="email" data-o="ca" value="${esc(o.ca||'')}" placeholder="name@firm.com" aria-label="Accountant’s email">${o.err.ca?`<p class="obe" role="alert">${o.err.ca}</p>`:''}`:''}<div class="obq"><button class="btn">${T[1]}</button><button type="button" class="btn o" data-a="obWhere" data-v="">Choose again</button></div></form>`;}},
@@ -71,7 +78,7 @@ function authLive(){
 }
 const welcomeHTML=()=>'<div style="flex:1"></div>';      // the chat lies over this page
 /* sample answers for the Skip buttons */
-const demoOb=()=>({...newOb(),step:2,where:'here',name:'Asha Rao',email:'asha@inter-test.in',biz:'Inter Test',goal:'bills',done:true});
+const demoOb=()=>({...newOb(),step:2,where:'here',name:'Sandeep',email:'sandeep@vardhan-precision.in',biz:CO_SHORT,goal:'bills',done:true});
 
 /* ---------- behaviour ---------- */
 const keep=()=>{if(FAST)return;try{const{pw,show,sso,terms,err,busy,text,...o}=S.ob;localStorage.setItem(SAVE,JSON.stringify({...o,dl:S.downloaded,inst:S.installed,man:S.manual}));}catch(e){}};
@@ -91,11 +98,11 @@ function finish(n){                               // the chat goes on: nextStep(
 const reply=(q,a)=>{S.ob.qa.push({at:S.ob.step,q,a});S.ob.text='';keep();toEnd();};
 const isMail=e=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
 Object.assign(A,{
-  obFill:()=>{Object.assign(S.ob,{first:'Asha',last:'Rao',email:'asha@inter-test.in',pw:'Sample@123',terms:true,err:{}});},
+  obFill:()=>{Object.assign(S.ob,{first:'Sandeep',last:'',email:'sandeep@vardhan-precision.in',pw:'Sample@123',terms:true,err:{}});},
   obAuth:v=>{S.page=v;Object.assign(S.ob,{pw:'',show:false,err:{}});setTimeout(()=>$(v==='signup'?'#su-first':'#su-email')?.focus(),0);},
   obEye:()=>{S.ob.show=!S.ob.show;},
   obLink:()=>toast('This opens the real page in the product'),
-  obSso:p=>{const o=S.ob,id=S.run;o.sso=p;track('Continue with '+p);wait(1600).then(()=>{if(id!==S.run||S.ob!==o)return;o.sso='';Object.assign(o,{first:'Asha',last:'Rao',email:'asha@inter-test.in'});A.obEnter();render();});},
+  obSso:p=>{const o=S.ob,id=S.run;o.sso=p;track('Continue with '+p);wait(1600).then(()=>{if(id!==S.run||S.ob!==o)return;o.sso='';Object.assign(o,{first:'Sandeep',last:'',email:'sandeep@vardhan-precision.in'});A.obEnter();render();});},
   obSignup:()=>{if(canAuth())A.obEnter();},
   obLogin:()=>{const o=S.ob,e=o.err={};o.email=o.email.trim();if(!isMail(o.email)){e.email='Please enter a valid email';setTimeout(()=>$('#su-email')?.focus(),0);return;}
     let s=null;try{s=JSON.parse(localStorage.getItem(SAVE));}catch(x){}

@@ -15,7 +15,7 @@ const longDay=()=>{const d=new Date();return d.toLocaleDateString('en-GB',{weekd
 /* what Neo says on the Workbench, from what has happened so far */
 function wbBand(){
   const docs=S.docs.filter(d=>d.status!=='failed'),review=docs.filter(d=>d.status==='review').length,unsent=docs.filter(d=>d.status==='approved'&&d.sync!=='Synced').length;
-  const[b,t]=!docs.length?['Your books are in.','I synced Inter Test from Tally. Upload your first bill and I’ll read it.']
+  const[b,t]=!docs.length?['Your books are in.',`I synced ${CO_SHORT} from Tally. Upload your first bill and I’ll read it.`]
     :docs.some(d=>d.status==='extracting')?['I’m reading your bill.','The form opens as soon as it’s ready.']
     :review?[`${review} bill${review>1?'s':''} need${review>1?'':'s'} you.`,'Open it to check what I read, then approve.']
     :unsent?[`${unsent} bill${unsent>1?'s are':' is'} approved.`,'Send it to Tally when you’re ready.']

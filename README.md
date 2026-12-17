@@ -4,7 +4,7 @@ A clickable prototype of AI Accountant's setup. Neo, one assistant, helps someon
 
 **Live:** https://iamsoundar26.github.io/tally-connect-zane/
 
-Everything is simulated: there is no real Tally, login or account. The sample bill, companies, customer reviews and numbers are made up. Don't enter a real password.
+The company is Vardhan Precision Components Pvt Ltd, the same made-up company as in AI Accountant V2. Everything is simulated: there is no real Tally, login or account. The sample bill, companies, customer reviews and numbers are made up. Don't enter a real password.
 
 ## Try it
 
@@ -19,7 +19,7 @@ Best on a laptop in Chrome. Every refresh starts again at the log in page. Add `
 
 ## Bills and voice
 
-- Bills are read inside the browser and are not uploaded anywhere. The sample bill always reads the same way, from the reader's saved result (`assets/sample-bill.json`, `assets/sample-bill-page.jpg`). Other bills are read with the in-browser tools, which take longer the first time because they are downloaded.
+- Bills are read inside the browser and are not uploaded anywhere. The sample bill is Mahalaxmi Packaging Industries' invoice to Vardhan Precision Components (AP test bill 21). It always reads the same way, from a saved result (`assets/sample-bill.json`, `assets/sample-bill-page.jpg`): the in-browser reader's own output, with the supplier name and total corrected, because the in-browser reader misreads this bill's two-line letterhead and tax summary. Other bills are read with the in-browser tools, which take longer the first time because they are downloaded.
 - Neo speaks with the computer's Indian-English male voice: Rishi on a Mac, Prabhat in Edge, Ravi on Windows. Browsers only play sound after a click, so Neo says hello when you choose Create Account. The old recordings in `voice/` are no longer used.
 - The mic uses the browser's speech recognition, which may send audio to the browser maker.
 

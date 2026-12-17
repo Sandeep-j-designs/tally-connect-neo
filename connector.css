@@ -1,0 +1,59 @@
+/* AI Accountant's desktop apps, the connector and its installer, in V2's type and colours (views.js conHTML, instHTML).
+   Same layout as before: a side menu and one page. Left-aligned headings, label/value rows instead of boxes in boxes,
+   labelled fields, status as pills, help as numbered steps. */
+#w-connector,#w-installer{--p:#3146B0;--ph:#2a4495;--pa:#203475;--fg:#21263C;--mut:#686b7a;--line:#e6e7eb;--inp:#e1e1e3;--acc:#f6f7ff;--sec:#e3e6f5;--section:#fafafc;--ok:#2e8b57;--okbg:#eef7f1;--bad:#b83a2a;--badbg:#fdecea;--rb:10px;font-family:var(--font);color:var(--fg)}
+.cx .cwrap{font-family:var(--font);font-size:14px;line-height:20px;color:var(--fg)}
+.cx .cside{width:220px;padding:16px 12px;gap:2px;background:var(--section);border-right:1px solid var(--line)}
+.cx .cbrand{display:flex;align-items:center;gap:10px;margin:0 0 18px;padding:0 6px;text-align:start}
+.cx .cbrand>div{display:block;font-size:inherit;font-weight:400;text-align:start}
+.cx .cbrand img{height:26px}.cx .cbrand b{display:block;font-size:15px;font-weight:600}.cx .cbrand small{display:block;font-size:12px;line-height:16px;color:var(--mut)}
+.cx .cside>button{min-height:40px;gap:10px;padding:0 10px;border-radius:var(--rb);color:var(--mut);font-weight:500}
+.cx .cside>button:hover{background:#fff;color:var(--fg)}
+.cx .cside>button.on{background:#fff;color:var(--p);box-shadow:0 0 0 1px var(--line)}
+.cx-me{margin-top:auto;display:flex;align-items:center;gap:8px;padding:12px 6px 6px;border-top:1px solid var(--line);font-size:13px;color:var(--mut)}
+.cx-me>span:nth-child(2){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cx-av{width:24px;height:24px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--sec);color:var(--p);font-size:12px;font-weight:600}
+.cx .cmain{padding:24px 28px;display:flex;flex-direction:column;gap:16px}
+.cx-h{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.cx-h h2{font-size:20px;line-height:28px;font-weight:600;letter-spacing:-.01em}.cx-h p{color:var(--mut);margin-top:2px}
+.cx-pill{flex:none;display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:13px;font-size:13px;font-weight:500;white-space:nowrap}
+.cx-pill i{width:6px;height:6px;border-radius:50%;background:currentColor}.cx-pill.ok{background:var(--okbg);color:var(--ok)}.cx-pill.bad{background:var(--badbg);color:var(--bad)}
+.cx-card{display:flex;flex-direction:column;gap:14px;padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.cx h3{display:flex;align-items:center;gap:8px;font-size:14px;line-height:20px;font-weight:600}
+.cx-kv{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:0}.cx-kv dt{font-size:12px;line-height:16px;color:var(--mut)}.cx-kv dd{margin:2px 0 0;font-weight:500}
+.cx-form{display:grid;grid-template-columns:1fr 160px;gap:12px}
+.cx-form label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500}
+.cx-form input{height:40px;padding:0 12px;border:1px solid var(--inp);border-radius:var(--rb);font:inherit;font-size:14px;font-weight:400;color:var(--fg)}
+.cx-form input[readonly]{background:var(--section);color:var(--mut)}
+.cx-form input:focus{outline:none;border-color:var(--p);box-shadow:0 0 0 3px #3146b01f}
+.cx-acts{display:flex;justify-content:flex-end;gap:8px}
+.cx .cbtn{height:36px;padding:0 14px;border-radius:var(--rb);font-size:14px;font-weight:500}
+.cx .btn:not(.o).cbtn{border:1px solid #678efb}
+.cx-note{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border-radius:var(--rb);font-size:13px}.cx-note .ic{margin-top:3px;flex:none}
+.cx-note.ok{background:var(--okbg);color:var(--ok)}.cx-note.bad{background:var(--badbg);color:var(--bad)}
+.cx-help{padding:16px 20px;border-radius:14px;background:var(--section);color:var(--mut)}
+.cx-help h3{color:var(--fg)}.cx-help ol{margin:10px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:13px}
+.cx-tools{display:flex;gap:8px}
+.cx-search{flex:1;display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;border:1px solid var(--inp);border-radius:var(--rb);color:var(--mut)}
+.cx-search input{flex:1;border:0;padding:0;font:inherit;outline:0;background:none}
+.cx-cols{display:grid;grid-template-columns:1fr;gap:20px}
+.cx-cols section{display:flex;flex-direction:column;gap:8px}.cx-cols h3{color:var(--mut);font-weight:500;font-size:13px}
+.cx-co{display:flex;flex-direction:column;gap:10px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.cx-co-h{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.cx-co-h b{font-weight:600;line-height:20px}
+.cx-co-f{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut)}
+.cx-link{display:inline-flex;align-items:center;gap:6px;color:var(--p);font-weight:500;white-space:nowrap}.cx-link.off{color:var(--mut);opacity:.6}
+.cx-empty{padding:24px 16px;border:1px dashed var(--line);border-radius:12px;color:var(--mut);font-size:13px;text-align:center}
+.cx-login{width:min(340px,100% - 48px);margin:auto;display:flex;flex-direction:column;align-items:center;gap:12px;padding:48px 0;text-align:center}
+.cx-mark img{height:40px}.cx-login h2{font-size:20px;line-height:28px;font-weight:600}.cx-login p{color:var(--mut)}
+.cx-field{width:100%;height:40px;display:flex;align-items:center;padding:0 12px;border:1px solid var(--inp);border-radius:var(--rb);background:var(--section);color:var(--mut)}
+.cx-busy{display:flex;align-items:center;gap:8px;color:var(--p);font-weight:500}
+.cx .body,.cx{background:#fff}
+
+/* the installer */
+.inst{display:flex;flex-direction:column;gap:18px;padding:22px 24px;font-family:var(--font);font-size:14px;line-height:20px;color:var(--fg)}
+.inst-h{display:flex;align-items:center;gap:12px}.inst-h b{display:block;font-size:16px;font-weight:600}.inst-h small{display:block;font-size:12px;color:var(--mut)}
+.inst-ico{width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:10px}.inst-ico img{height:24px}
+.inst-s{display:flex;justify-content:space-between;margin-bottom:8px;font-weight:500}.inst-s span:last-child{color:var(--mut);font-variant-numeric:tabular-nums}
+.inst .prog{height:6px;border-radius:3px;background:var(--line)}.inst .prog i{border-radius:3px;background:var(--p)}
+.inst-n{font-size:13px;color:var(--mut)}
+@media(max-width:700px){.cx-form{grid-template-columns:1fr}}
