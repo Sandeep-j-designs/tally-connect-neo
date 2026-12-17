@@ -75,7 +75,7 @@ const DASH_SIDE=[['Dashboard','layout-dashboard','dash'],['Voucher Desk','inbox'
 const SETUP_SIDE=[['AI Accountant','settings'],['GST','file'],['Tax & Compliance','file-check']];
 
 function webHTML(){
-  const page=S.page==='signup'||S.page==='login'?authHTML():S.page==='welcome'?welcomeHTML():S.page==='setup'?appShell(setupHTML(),SETUP_SIDE,0,'Set up Tally'):S.page==='bill'&&cur()?billHTML():S.page==='desk'?appShell(deskHTML(),DASH_SIDE,1,'Voucher Desk'):appShell(dashHTML(),DASH_SIDE,0,'Dashboard');
+  const page=S.page==='hello'?helloHTML():S.page==='signup'||S.page==='login'?authHTML():S.page==='welcome'?welcomeHTML():S.page==='setup'?appShell(setupHTML(),SETUP_SIDE,0,'Set up Tally'):S.page==='bill'&&cur()?billHTML():S.page==='desk'?appShell(deskHTML(),DASH_SIDE,1,'Voucher Desk'):appShell(dashHTML(),DASH_SIDE,0,'Dashboard');
   let over='';
   if(S.downloaded&&!S.installed&&S.install<0) over+=`<div class="dl"><div class="row" style="justify-content:flex-start"><span class="tile">${ic('file-text',20)}</span><div><div class="b">AI_Accountant_Connector.exe</div><div class="sm mut">12 MB · Done</div></div></div><button class="btn" style="margin-top:10px;width:100%" data-a="openFile" data-g="open-file">Open file</button></div>`;
   if(S.voucherModal){const bad=!(+S.vouchers>=100&&+S.vouchers<=5000);
@@ -83,8 +83,7 @@ function webHTML(){
     <div class="b" style="margin:14px 0 6px">Vouchers per request</div><input id="vou" type="number" value="${esc(S.vouchers)}" style="width:190px"><div class="mut sm" style="margin-top:6px">Enter a value from 100 to 5,000.</div>
     <div class="row" style="justify-content:flex-end;margin-top:18px"><button class="btn o" data-a="vBack">Back</button><button class="btn" id="vgo" data-a="startSync" data-g="web-start" ${bad?'disabled':''}>Connect and start sync</button></div></div></div></div>`;}
   if(S.upload)over+=uploadHTML();if(S.a2t)over+=a2tHTML();
-  return `<div class="tbar chrome"><span class="dots"><i></i><i></i><i></i></span><span class="nav">${ic('arrow-left',15)}${ic('arrow-right',15)}${ic('refresh-cw',13)}</span><span class="url">app.uat.korefi.io/${{dash:'dashboard',desk:'voucher-desk',login:'login',signup:'sign-up',welcome:'welcome',bill:'voucher-desk/'+(cur()?cur().id:'')}[S.page]||'get-started'}</span><button class="x" data-a="close" data-v="web" aria-label="Close browser">${ic('x',15)}</button></div>
-  <div style="flex:1;min-height:0;display:flex;flex-direction:column;position:relative">${page}${over}</div>`;
+  return `<div style="flex:1;min-height:0;display:flex;flex-direction:column;position:relative">${page}${over}</div>`;
 }
 
 function conHTML(){

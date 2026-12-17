@@ -5,7 +5,9 @@ const Voice=(()=>{
   let on=true,rec=null,state='idle',want=0,heard='',current=null,hands=false,hrec=null,last=0,spokeAt=0,ear=null,finish=()=>{};
   const WHY={NotAllowedError:'I can’t hear you. Allow the microphone in the address bar, then click the mic again.',NotFoundError:'I can’t find a microphone. You can type to me.',NotReadableError:'Another app is using the microphone. Close it and try again.'},
     BLOCKED='This browser blocks its speech service. Open this page with serve.py, use Chrome, or type to me.';
-  const pick=()=>{const v=syn.getVoices();return v.find(a=>/Tara|Neerja|Heera/.test(a.name))||v.find(a=>/^en[-_]IN/.test(a.lang))||v.find(a=>/^en[-_]GB/.test(a.lang))||v.find(a=>/^en/.test(a.lang));};
+  /* Neo is an Indian-English man: Rishi on a Mac, Prabhat in Edge, Ravi on Windows. Never a woman's voice; a British man if none is there. */
+  const SHE=/Tara|Neerja|Heera|Veena|Lekha|Kajal|Aditi|Raveena|Swara|Female/i;
+  const pick=()=>{const v=syn.getVoices();return v.find(a=>/Rishi|Prabhat|Ravi/.test(a.name)&&/^en[-_]IN/.test(a.lang))||v.find(a=>/^en[-_]IN/.test(a.lang)&&!SHE.test(a.name))||v.find(a=>/^Daniel/.test(a.name))||v.find(a=>/^en[-_]GB/.test(a.lang)&&!SHE.test(a.name))||v.find(a=>/^en/.test(a.lang));};
   const spoken=t=>t.replace(/T2A/g,'').replace(/\b\d{4,5}\b/g,n=>n.split('').join(' '));
   const hush=()=>{if(syn)syn.cancel();Human.stop();current=null;Pal.talking(false);};
   const voice={
@@ -14,14 +16,11 @@ const Voice=(()=>{
     say(text,polite,mood='calm'){                    // polite: skip it if something is still being said
       if(!on||FAST||state==='listening')return;
       if(polite&&current)return;hush();
-      if(!Human.connected)return voice.plain(text);
-      const me=current={playing:false};
-      Human.play(spoken(text),mood,()=>current===me&&on,()=>{me.playing=true;Pal.talking(true,true);},()=>{if(current===me){current=null;spokeAt=Date.now();Pal.talking(false);}})
-        .then(ok=>{if(!ok&&current===me)voice.plain(text);});
+      voice.plain(text);   // Rishi says every line, so Neo always sounds the same
     },
     plain(text){                                     // the computer's own voice
       if(!syn){current=null;return;}
-      const u=current=new SpeechSynthesisUtterance(spoken(text).replace(/[“”]/g,''));const v=pick();if(v){u.voice=v;u.lang=v.lang;}u.rate=1.03;u.pitch=1.08;
+      const u=current=new SpeechSynthesisUtterance(spoken(text).replace(/[“”]/g,''));const v=pick();if(v){u.voice=v;u.lang=v.lang;}u.rate=1;u.pitch=1;
       u.onstart=()=>{if(current===u)Pal.talking(true);};u.onend=u.onerror=()=>{if(current===u){current=null;spokeAt=Date.now();Pal.talking(false);}};
       syn.speak(u);
     },

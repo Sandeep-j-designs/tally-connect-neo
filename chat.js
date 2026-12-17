@@ -41,25 +41,36 @@ function live(st){                                        // [key, small line, h
 }
 
 /* ---------- the thread ---------- */
-const FACE=()=>`<span class="obface">${palSVG()}</span>`;
+const FACE=()=>`<div class="nhd"><span class="obface">${palSVG()}</span><b>${NAME}</b><span class="nhd-st"></span></div>`;
+/* one Neo turn in V2's shape: what Neo says, then a card when there is something to answer or choose; buttons end the card */
+const OBQ=/<div class="obq">[\s\S]*?<\/div>/g;
+function neoTurn(lead,h,body){
+  const acts=(body.match(OBQ)||[]).join(''),rest=body.replace(OBQ,''),n=setupAt(),meta=S.mode&&n<5?`${n+1} of 5`:'';
+  return FACE()+(lead?`<p class="obt oblead">${lead}</p>`:'')+(acts||/class="(obo|cocard|obf)"/.test(rest)
+    ?`<div class="nask"><div class="nask-h"><h3 class="obh">${h}</h3>${meta?`<span>${meta}</span>`:''}</div>${rest}${acts}</div>`:`<p class="obh">${h}</p>${rest}`);
+}
+/* finished steps fold into V2's one-line work log; it opens to show each step */
+const logHTML=items=>`<details class="wlog"><summary>${ic('circle-check',15)}<span>${items.length>1?`${items.length} steps done · `:''}${esc(items.at(-1).ok)}</span>${ic('chevron-right',14)}</summary><ol>${items.map(m=>`<li>${ic('check',14)}<span>${esc(m.ok)}${m.sub?`<small>${esc(m.sub)}</small>`:''}</span></li>`).join('')}</ol></details>`;
 function thread(st){
   const o=S.ob,L=[],add=(k,html,cls='')=>L.push([k,html,cls]);
   if(S.chatSetup)for(let i=1;i<=Math.min(o.step,2);i++){
     const now=asksNow()&&i===o.step,s=OB[i],[a,q]=s.ask(o);if(!now&&!s.said(o))continue;      // set up manually, never asked
     if(now&&o.busy){add('think',FACE()+'<div class="say think">Thinking…</div>','turn');break;}
     const qa=o.qa.filter(x=>x.at===i).map(x=>`<div class="say me">${esc(x.q)}</div><p class="obt">${esc(x.a)}</p>`).join('');
-    add('q'+i+(now?'now':''),now?FACE()+(a?`<p class="obt oblead">${a}</p>`:'')+`<h2 class="obh">${q}</h2>`+qa+s.ui(o)
+    add('q'+i+(now?'now':''),now?neoTurn(a,q,qa+s.ui(o))
       :`<p class="obt">${a} ${q}</p>${qa}<div class="obsaid">${S.downloaded?'':`<button class="link" data-a="obBack" data-v="${i}" aria-label="Change answer: ${esc(s.said(o))}">Change</button>`}<div class="say me">${esc(s.said(o))}</div></div>`,now?'turn now':'turn');
   }
-  if(!asksNow())S.chat.forEach((m,i)=>add('c'+i,m.ok?`${ck('done',18)}<div><b>${esc(m.ok)}</b>${m.sub?`<small>${esc(m.sub)}</small>`:''}</div>`:m.list?`<p class="obt">${esc(m.t)}</p>${rowsHTML(m.list.map(x=>['done',esc(x)]))}`:`<div class="say ${m.me?'me':''}">${esc(m.t)}</div>`,m.ok?'did':'turn'));
+  if(!asksNow()){let run=[];const flush=()=>{if(run.length)add('log'+run[0][1],logHTML(run.map(r=>r[0])),'turn');run=[];};
+    S.chat.forEach((m,i)=>{if(m.ok)return run.push([m,i]);flush();
+      add('c'+i,m.list?`<div class="ncard"><h3>${esc(m.t)}</h3>${rowsHTML(m.list.map(x=>['done',esc(x)]))}</div>`:`<div class="say ${m.me?'me':''}">${esc(m.t)}</div>`,'turn');});flush();}
   if(!S.mode)return L;
   if(S.heard&&Voice.hands)add('heard',`<p class="mut sm">I heard “${esc(S.heard)}”, but that’s not something I can do.</p>`);
   if(S.confirm)add('cf','<div class="cf"><button class="btn" data-a="cYes">Yes</button><button class="btn o" data-a="cNo">No</button></div>');
   if(S.thinking){add('think',(S.settling?FACE():'')+'<div class="say think">Thinking…</div>','turn');if(S.settling)return L;}
   if(tallyShut())add('shut',shutHTML(),'turn now');
   if(st.id==='port'&&S.con.tested===false){add('ports',portsHTML(),'turn now');return L;}
-  const[k,a,h,b]=live(st),lab=stepLab(h),sub=setupAt()===2?partsHTML():'';
-  add('live-'+k,FACE()+(a?`<p class="obt oblead">${a}</p>`:'')+lab+`<h2 class="obh">${h}</h2>`+(st.id==='reopen'&&!asking()&&S.mode==='manual'?btns('<button class="btn" data-a="goTally">Open Tally</button>'):'')+b+sub,'turn now');
+  const[k,a,h,b]=live(st),sub=setupAt()===2?partsHTML():'';
+  add('live-'+k,neoTurn(a,h,(st.id==='reopen'&&!asking()&&S.mode==='manual'?btns('<button class="btn" data-a="goTally">Open Tally</button>'):'')+b+sub),'turn now');
   return L;
 }
 /* change only what changed, so nothing replays, jumps or loses the cursor */

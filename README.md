@@ -15,16 +15,17 @@ Everything is simulated: there is no real Tally, login or account. The sample bi
 
 **Set up manually** at the top right shows the same five steps without Neo.
 
-Best on a laptop in Chrome. To begin again, open the settings menu in the chat and choose **Start again**. Add `?bar` to the address to show the prototype controls.
+Best on a laptop in Chrome. To begin again, open the settings menu in the chat and choose **Start again**. Add `?bar` to the address to show the prototype controls (skip ahead, moods, tracking log). They are hidden otherwise.
 
 ## Bills and voice
 
 - Bills are read inside the browser and are not uploaded anywhere. The first one takes longer because the reading tools are downloaded.
-- Neo's lines are recorded files in `voice/`. A line with no recording uses the browser's own voice.
+- Neo speaks with the computer's Indian-English male voice: Rishi on a Mac, Prabhat in Edge, Ravi on Windows. The welcome screen's Start with Neo click is what lets the browser play sound. The old recordings in `voice/` are no longer used.
 - The mic uses the browser's speech recognition, which may send audio to the browser maker.
 
 ## Files
 
+- `scene.js`, `scene.css`: the page is the browser; Tally and the connector come forward only when used; the welcome screen that starts Neo's voice. `neo-chat.css`: the chat in AI Accountant V2's shape.
 - `index.html`: the flow. `views.js`: the screens. `onboard.js`: log in, sign up and the two questions.
 - `chat.js`: the one chat. `beside.js`: the browser and Tally side by side. `drive.js`: in “Do it for me”, the browser steps back and Neo works in Tally from a small card (Stop, questions, take over by reaching into Tally), then lists what it changed.
 - `bill.js`, `bill_rules.py`, `live.js`: uploading and reading a bill.

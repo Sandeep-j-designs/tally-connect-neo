@@ -1,0 +1,73 @@
+/* Neo's chat in AI Accountant V2's shape (legacy/chat/chat.css and the Neo page on :4358), loaded last:
+   a head with Neo's face, name and status; plain prose; a question card with a cobalt edge whose buttons end it;
+   finished steps folded into one work-log line; the person's replies as grey bubbles; V2's composer. */
+#ai{font-size:15px;line-height:1.6}
+#tin{gap:24px}#ai:not(.full) #tin{gap:20px}
+.obturn,.full .obturn,#ai:not(.full) .obturn{gap:12px}
+
+/* who is speaking, and what Neo is doing now */
+.nhd{display:flex;align-items:center;gap:8px;color:var(--p);font-size:14px;line-height:20px;font-weight:600}
+.nhd .obface,.full .nhd .obface,#ai:not(.full) .nhd .obface{display:block;position:relative;left:auto;top:auto;width:32px;height:32px;flex:none;overflow:hidden}
+.nhd .pal{position:absolute;left:-11px;top:-1px;width:52px;height:52px}
+.nhd .neo-doodle{display:none}
+.nhd-st{font-weight:500;color:var(--mut)}.nhd-st.wait{color:var(--warn)}.nhd-st:empty{display:none}
+
+/* prose */
+.obt,.full .obt,.say,.full .say{font-size:15px;line-height:1.6}
+.oblead,.full .oblead,#ai:not(.full) .oblead{margin-bottom:0}
+p.obh,.full p.obh,#ai:not(.full) p.obh{font-size:15px;line-height:1.6;font-weight:400;letter-spacing:0;color:var(--fg)}
+.say.think{font-size:15px}
+
+/* a question: V2's ask card */
+.nask{display:flex;flex-direction:column;gap:12px;padding:16px;border:1px solid var(--p);border-radius:var(--radius-list);background:#fff}
+.nask-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.nask h3.obh,.full .nask h3.obh,#ai:not(.full) .nask h3.obh{font-size:15px;line-height:22px;font-weight:600;letter-spacing:0;color:var(--fg)}
+.nask-h span{flex:none;font-size:13px;line-height:20px;color:var(--mut)}
+.nask .obq{gap:8px}
+.nask .btn,.full .nask .btn,#ai:not(.full) .nask .btn{height:36px;padding:0 14px;border-radius:var(--rb);font-size:14px}
+.nask .obo{gap:8px}
+.nask .obo button,.full .nask .obo button{min-height:48px;padding:10px 14px;gap:12px;border:1px solid var(--line);border-radius:var(--rb);background:#fff;box-shadow:none;font-size:14px}
+.nask .obo button:hover,.full .nask .obo button:hover{background:var(--acc);border-color:var(--p)}
+.nask .obo b,.full .nask .obo b{font-size:14px;line-height:20px;font-weight:500}
+.nask .lrows li{padding:8px 0}.nask .lrows li:last-child{border-bottom:0}
+.nask .cocard{padding:0;border:0;background:none}   /* no card inside the card */
+
+/* rows outside a card are the live steps: V2's work-log lines */
+.obturn>.lrows{padding:2px 0 2px 12px;border-inline-start:1px solid var(--line)}
+.obturn>.lrows li,.obturn>.lrows li:last-child{padding:3px 0;border:0;color:var(--mut);font-size:14px}
+.obturn>.lrows .doing b{color:var(--fg)}
+
+/* finished steps: one line that opens */
+.wlog summary{display:inline-flex;align-items:center;gap:6px;min-height:32px;color:var(--mut);font-size:13.5px;line-height:20px;font-weight:500;cursor:pointer;list-style:none;border-radius:6px}
+.wlog summary::-webkit-details-marker{display:none}
+.wlog summary:hover{color:var(--fg)}.wlog summary:focus-visible{outline:none;box-shadow:var(--focus)}
+.wlog summary>.ic:first-child{color:var(--ok)}
+.wlog summary>.ic:last-child{transition:transform var(--dur-fast) var(--ease-enter)}.wlog[open] summary>.ic:last-child{transform:rotate(90deg)}
+.wlog ol{display:flex;flex-direction:column;gap:6px;margin:4px 0 0;padding:2px 0 2px 12px;list-style:none;border-inline-start:1px solid var(--line);color:var(--mut);font-size:14px;line-height:20px}
+.wlog li{display:flex;align-items:flex-start;gap:8px}.wlog li .ic{margin-top:3px;color:var(--ok)}
+#ai .wlog small{display:block;color:var(--mut2)}
+
+/* what changed in Tally */
+.ncard{display:flex;flex-direction:column;gap:8px;padding:16px;border:1px solid var(--line);border-radius:var(--radius-list);background:#fff}
+.ncard h3{font-size:14px;line-height:20px;font-weight:600}
+.ncard .lrows li{padding:6px 0}.ncard .lrows li:last-child{border-bottom:0}
+
+/* the person's side */
+.say.me,.full .say.me,.pva{padding:10px 16px;border-radius:16px 16px 4px 16px;background:var(--line-soft);font-size:15px;line-height:1.5;max-width:83%}
+
+/* the composer */
+.askrow,.asks .askrow{padding:16px 14px 12px;border:1px solid #dbdbdb;border-radius:16px;background:#fff;box-shadow:0 2px 5px #21263c11,0 12px 32px #21263c08}
+.askrow:hover{border-color:#c9cbd3}
+.askrow:focus-within{border-color:#bac3f4;box-shadow:0 2px 5px #21263c11,0 12px 32px #3146b00c}
+#ai #askIn{padding:1px 5px;font-size:16px;line-height:1.55}.full #askIn{min-height:52px}
+.askb{margin-top:8px}
+#modeBtn{height:36px;padding:0 10px 0 12px;gap:6px;border:1px solid var(--line);border-radius:var(--rb);color:var(--fg);font-size:14px;font-weight:500}
+#modeBtn:hover,[data-menu=mode] #modeBtn{background:#fff;border-color:var(--p);color:var(--p)}
+#mic,#send{width:36px;height:36px;border:1px solid var(--line);border-radius:50%;background:#fff;color:var(--fg)}
+#mic:hover{background:#fff;border-color:var(--p);color:var(--p)}
+#send{border-color:var(--p);color:var(--p)}#send:hover{background:var(--acc)}
+#mic.on{background:var(--p);border-color:var(--p);color:#fff}
+.chips button{height:32px;padding:0 12px;border:1px solid var(--line);border-radius:var(--rb);background:#fff;color:var(--mut);font-size:13.5px}
+.chips button:hover{background:#fff;border-color:var(--p);color:var(--p)}
+.hint{color:var(--mut2)}
+@media(prefers-reduced-motion:reduce){.wlog summary>.ic:last-child{transition:none}}

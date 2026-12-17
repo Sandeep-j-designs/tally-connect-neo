@@ -15,6 +15,8 @@
 <link rel="stylesheet" href="neo.css">
 <link rel="stylesheet" href="v2.css">
 <link rel="stylesheet" href="drive.css">
+<link rel="stylesheet" href="scene.css">
+<link rel="stylesheet" href="neo-chat.css">
 </head>
 <body>
 <div id="bar">
@@ -81,7 +83,7 @@ let S,run=0,z=10,t0;
 function fresh(){
   const off=$('#sOff').checked, port=String($('#sPort').value||9000), shut=$('#sCo').checked;
   return {run:++run,mode:null,focus:'web',wins:{web:{open:true,x:94,y:8},connector:{open:false,x:230,y:70},tally:{open:false,x:130,y:90},installer:{open:false,x:9999,y:150}},
-    page:'login',ob:newOb(),chatSetup:false,manual:false,settling:false,downloaded:false,install:-1,installed:false,
+    page:'hello',ob:newOb(),chatSetup:false,manual:false,settling:false,downloaded:false,install:-1,installed:false,
     tally:{running:false,menu:null,cfg:false,acts:off?'None':'Both',port,seen:false,company:shut?null:'Inter Test'},
     con:{tab:'status',field:'9000',tested:null,saved:false,signing:false},
     voucherModal:false,vouchers:'1000',connected:false,sync:null,grants:{},chat:[],thinking:false,pats:0,log:[],docs:[],nextDoc:0,doc:null,upload:null,a2t:null,tab:'all',del:false,typing:'',vendors:[...VENDORS],queued:$('#sQ').checked};
@@ -134,7 +136,7 @@ function companyStep(plan){
 const META={web:['Browser',1060,800],connector:['AI Accountant',780,540],tally:['TallyPrime',960,583],installer:['AI Accountant Connector Setup',390,190]};
 function render(){
   stage();
-  const d=$('#desk'),W=d.clientWidth,H=d.clientHeight-44, box=$('#wins'),next=beside();
+  const d=$('#desk'),W=d.clientWidth,H=d.clientHeight-(dockOn()?56:0), box=$('#wins'),next=beside();
   const wb=$('#w-web');if(wb&&wb._next!==next){if(wb._next!=null){wb.classList.add('glide');setTimeout(()=>{wb.classList.remove('glide');toEnd(true);},450);}wb._next=next;}
   for(const k in META){
     const w=S.wins[k];let el=$('#w-'+k);
@@ -142,6 +144,7 @@ function render(){
     let [title,mw,mh]=META[k];if(k==='web')mw=1500,mh=1100;const bx=next&&besideBox(k,W,H);let wd=Math.min(mw,bx?bx.w||bx.width:W-20),ht=Math.min(mh,bx?bx.h||bx.height:H-16);
     if(k==='tally'){const top=bx?bx.h:H-16;ht=wd*827/1442+32;if(ht>top){ht=top;wd=(ht-32)*1442/827;}}
     if(!el){el=document.createElement('div');el.className='win';el.id='w-'+k;el.dataset.win=k;box.appendChild(el);el.style.zIndex=++z;}
+    if(k==='web'&&!bx){wd=W;ht=H;w.x=w.y=0;}   // the page is the browser
     el.style.width=wd+'px';el.style.height=ht+'px';el.style.left=(bx?bx.left??Math.max(8,Math.min(w.x,bx.w+8-wd)):Math.max(0,Math.min(w.x,W-wd-8)))+'px';el.style.top=(bx?bx.top??Math.max(6,Math.min(w.y,bx.h+8-ht)):Math.max(0,Math.min(w.y,H-ht-6)))+'px';
     const html=k==='web'?webHTML():`<div class="tbar">${title}${k==='installer'?'':`<button class="x" data-a="close" data-v="${k}" aria-label="Close ${title}">${ic('x',15)}</button>`}</div>`+(k==='connector'?conHTML():k==='tally'?tallyHTML():`<div class="body" style="padding:22px"><h3>Installing…</h3><div class="prog"><i style="width:${Math.max(0,S.install)}%"></i></div><p class="mut">No choices to make. It opens by itself when done.</p></div>`);
     const v=k==='web'?el._v||(el._v=el.appendChild(Object.assign(document.createElement('div'),{className:'webview'}))):el;   // the chat sits next to the page, so a redraw never touches it
@@ -153,8 +156,7 @@ function render(){
         if(o&&p&&el._step!==key){el._step=key;if(o.previousElementSibling?.matches('.st'))p.scrollTop+=o.getBoundingClientRect().top-p.getBoundingClientRect().top-90;}}}
   }
   const tk=(k,l,c,bg)=>`<button class="tk ${S.wins[k].open||(k==='tally'&&S.tally.running)?'run':''} ${S.focus===k?'on':''}" data-a="open" data-v="${k}" data-g="task-${k}"><i style="background:${bg};color:#fff">${c}</i>${l}</button>`;
-  $('#task').innerHTML=`<span class="start"><i></i></span><span class="search">${ic('search',15)}Type here to search</span>${tk('web','Browser',ic('globe',14),'#1a73e8')}${tk('tally','TallyPrime','<span style="color:#f7c531">T</span>','#1d3f7c')}${S.installed?tk('connector','AIA Connector',LOGO_B,'#fff'):''}<div class="clock">${new Date().toTimeString().slice(0,5)}<br>${new Date().toLocaleDateString("en-GB").replace(/\//g,"-")}</div>`;
-  $('#conIcon').innerHTML=S.installed?`<button class="dicon" data-a="open" data-v="connector"><i style="background:#fff">${LOGO_B}</i>AIA Connector</button>`:'';
+  setHTML($('#task'),dockOn()?`<span class="dock-note">Your apps</span><div class="dock" role="group" aria-label="Switch app">${tk('web','AI Accountant',LOGO_B,'#fff')}${tk('tally','TallyPrime','<span style="color:#f7c531">T</span>','#1d3f7c')}${S.installed?tk('connector','Connector',LOGO_B,'#fff'):''}</div>`:'');
   drawAI();
 }
 const CHIPS=[['Is my data safe?','What is the connector?'],['Is my data safe?'],['What is a port?','What does Both mean?'],['What is a port?'],['My company is missing'],['How many vouchers?','Is my data safe?'],['How long will it take?','Pause sync'],['Is my data safe?'],['Where does my bill go?'],['Where does my bill go?'],['What did you check?','Where does my bill go?'],['What changes in Tally?'],['What next?']];
@@ -259,8 +261,10 @@ function baseMood(st){
 function drawFace(){
   const st=nextStep(),t=Voice.listening?'Listening…':S.thinking?'Thinking…':S.confirm||asking()?'Waiting for your yes':st.done?'First bill done':st.reading?'Reading your bill':st.sending?'Sending it to Tally':S.mode==='auto'&&st.user?'Your turn':st.id==='reopen'?'Sync paused':st.wait&&S.sync&&S.sync.phase>=4?'Adding your file':st.wait&&!S.installed?'Waiting for the connector':st.wait?'Watching the sync':S.mode==='auto'&&!st.user?'Working on it':'Showing you the way';
   if($('#aiState').textContent!==t)$('#aiState').textContent=t;
+  const head=asksNow()?'Waiting for your answer':t,waits=asksNow()||/yes|turn|paused/i.test(t);
+  document.querySelectorAll('#tin .nhd-st').forEach(n=>{if(n.textContent!==head)n.textContent=head;n.classList.toggle('wait',waits);});
   const b=$('#mute'),m=Voice.on?'Turn Neo’s voice off':'Turn Neo’s voice on';if(setHTML(b,ic(Voice.on?'volume-2':'volume-x',18))){b.title=m;b.setAttribute('aria-label',m);}
-  const li=Voice.listening;$('#hint').textContent=li?'Listening. I’ll stop when you pause.':Human.hears?'Click the mic to talk. It stays on this computer.':'Click the mic to talk. Speech is turned into text online.';$('#askIn').placeholder=li?'Listening…':asksNow()?'Answer, or ask me anything':'Ask Neo';$('.askrow').classList.toggle('typing',!li&&!!$('#askIn').value);
+  const li=Voice.listening;$('#hint').textContent=li?'Listening. I’ll stop when you pause.':Human.hears?'Click the mic to talk. It stays on this computer.':'Click the mic to talk. Speech is turned into text online.';$('#askIn').placeholder=li?'Listening…':asksNow()?'Answer, or ask me anything':'Ask anything';$('.askrow').classList.toggle('typing',!li&&!!$('#askIn').value);
   $('#mic').classList.toggle('on',Voice.listening);$('#ai').classList.toggle('hearing',Voice.listening);$('#hands').classList.toggle('on',Voice.hands);$('#hands').setAttribute('aria-checked',Voice.hands);
 }
 function frame(){
@@ -363,6 +367,7 @@ if(FAST)document.head.insertAdjacentHTML('beforeend','<style>*{animation:none!im
 <script src="chat.js"></script>
 <script src="beside.js"></script>
 <script src="drive.js"></script>
+<script src="scene.js"></script>
 <script>
 voiceActions();billActions();boot();resume();
 Human.check().then(()=>{if(Human.connected&&!FAST)Human.prepare(voiceLines());});
