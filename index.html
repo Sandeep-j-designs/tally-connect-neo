@@ -253,7 +253,7 @@ function targetEl(st){
   if(!st||!st.target)return null;
   if(st.win){
     const w=$('#w-'+st.win);
-    if(!w||S.focus!==st.win&&!(beside(st)&&topWin()===st.win))return $(`[data-g="task-${st.win}"]`);
+    if(!w||S.wins[st.win].min||S.focus!==st.win&&!(beside(st)&&topWin()===st.win))return $(`[data-g="task-${st.win}"]`);
   }
   if(st.app)return appTarget();
   return $(`[data-g="${st.target}"]`);
@@ -285,6 +285,7 @@ function drawFace(){
   const li=Voice.listening;$('#hint').textContent=li?'Listening. I’ll stop when you pause.':'';$('#mic').title=Human.hears?'Click to talk. It stays on this computer.':'Click to talk. Speech is turned into text online.';$('#askIn').placeholder=li?'Listening…':asksNow()?'Answer, or ask me anything':'Ask anything';$('.askrow').classList.toggle('typing',!li&&!!$('#askIn').value);
   $('#mic').classList.toggle('on',Voice.listening);$('#ai').classList.toggle('hearing',Voice.listening);$('#hands').classList.toggle('on',Voice.hands);$('#hands').setAttribute('aria-checked',Voice.hands);
 }
+let lost=0;
 function frame(){
   if(!S.mode)return Buddy.hide();
   const st=nextStep(),k=stepKey(st),q=asking();Pal.base(baseMood(st));drawFace();
@@ -294,12 +295,18 @@ function frame(){
     else{lastSaid=k;if(S.phase!==st.plan){S.phase=st.plan;if(AUTO[st.plan])Voice.say(AUTO[st.plan],true,st.plan===7||st.plan===12?'proud':'point');}}
     since=Date.now();
   }
+  if(S.switching||comingUp(st))return Buddy.hide();   // a window is on its way (or about to be): point once it has settled
   if(!S.wins.web.open&&(q||st.chat))return Buddy.point(S.run+'shut',()=>$('[data-g="task-web"]'),'I’m waiting in the browser. Open it here.',FAST);
   if(S.doing||(S.mode==='auto'&&!st.user))return; // a step is being done, or autopilot drives the buddy
-  const el=!st.chat&&!S.bye&&targetEl(st);if(!el)return Buddy.hide();   // nothing to point at: Neo is in the chat
+  if(st.app&&Date.now()-(S.appGuideAt||0)<220)return;   // the app is between steps: wait for the one that stays, then fly once
+  const el=!st.chat&&!S.bye&&targetEl(st);
+  if(!el){if(!lost)lost=Date.now();if(st.app&&Date.now()-lost<450)return;return Buddy.hide();}   // a target gone for a moment (a screen swapping) is not a reason to vanish
+  lost=0;
   const g=el.dataset.g,swap=g.startsWith('task-')&&st.target!==g;
   const text=swap?`First, switch to ${{web:'the browser',tally:'TallyPrime',connector:'the connector'}[st.win]} here.`:line(st);
-  Buddy.point(S.run+g+text,()=>g.startsWith('app-')?appTarget():$(`[data-g="${g}"]`),text,FAST);
+  /* each pointing knows its own target: when the step moves on, Neo stays put until it flies, instead of jumping there first */
+  const find=g.startsWith('app-')?()=>S.appGuide&&'app-'+S.appGuide.key===g?appTarget():null:()=>$(`[data-g="${g}"]`);
+  Buddy.point(S.run+g,find,text,FAST);
   if(!FAST&&!st.user&&!S.confirm&&nudged!==k&&Date.now()-since>14000&&!Voice.listening){nudged=k;track('Offered help at: '+st.say); // offer help once per step
     Buddy.say('Take your time. Want a hand?','<button data-a="one">Do this one for me</button><button data-a="sayAgain">Say it again</button>');S.offered=k;Voice.say('Take your time. Want a hand?',true,'care');}
 }
@@ -334,7 +341,7 @@ $('#mic').addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.r
 async function autopilot(){
   for(;;){
     await wait(350);
-    if(S.mode!=='auto'||S.paused)continue;
+    if(S.mode!=='auto'||S.paused||S.switching)continue;
     const id=S.run,st=nextStep();
     if(st.user)continue;
     if(st.wait||st.done||(st.ask&&!S.grants[st.key||st.id])){if(S.wins.web.open)Buddy.hide();continue;}

@@ -1,7 +1,7 @@
 /* Steps inside Tally stay in the same browser chat. While Tally or the connector is needed, the browser and Tally sit side by side:
    the chat says what to do and asks, the pointer shows where. When that part is done the browser is full size again. */
 const tallyJob=st=>!!(S.chatSetup&&S.mode&&!S.manual&&S.installed&&!S.con.signing&&(st.win==='tally'||st.win==='connector'));
-const beside=(st=nextStep())=>S.wins.web.open&&(!!S.bye||tallyJob(st)&&(S.wins.tally.open||S.wins.connector.open));
+const beside=()=>false;   // retired 19 Dec: windows now take turns, one at a time (friction.js), with Neo's widget (drive.js)
 const webFront=()=>S.wins.web.open&&(S.focus==='web'||beside());
 const tallyShut=()=>S.mode&&!S.manual&&billsOn()&&!S.tally.running&&!S.hno;
 /* of the windows next to the chat, the one on top */
@@ -20,8 +20,7 @@ const shutHTML=()=>`<h2 class="obh">Tally is closed</h2><p class="obt">New bills
 function afterTally(st){
   const job=tallyJob(st);
   if(S.tally.running)S.hno=false;
-  if(S.hwas&&!job&&!S.bye&&S.chatSetup&&S.mode&&!S.manual){
-    const id=S.run,go=()=>{if(id!==S.run)return;S.bye=false;show('web');};S.bye=true;track('Tally part done, browser full size');if(FAST)setTimeout(go,0);else wait(1100).then(go);}
+  if(S.hwas&&!job&&S.chatSetup&&S.mode&&!S.manual)track('Tally part done, back to the browser');   // friction.js brings the browser back
   S.hwas=job;
 }
 Object.assign(A,{goTally:()=>{S.hno=false;show('tally');if(!tallyJob(nextStep()))focusWin('web');},hNo:()=>{S.hno=true;}});

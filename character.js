@@ -108,7 +108,7 @@ const Pal=(()=>{ // one mood for every copy on the screen; each copy keeps its o
 const Buddy=(()=>{
   const SZ=66,el=document.createElement('div');el.id='buddy';el.innerHTML=`<svg class="tri" width="22" height="22" viewBox="0 0 22 22"><g stroke-linejoin="round" stroke-linecap="round"><path d="M11 5 16.6 16.4 11 14 5.4 16.4z" fill="#fff" stroke="#fff" stroke-width="7.6"/><path class="arrow" d="M11 5 16.6 16.4 11 14 5.4 16.4z" stroke-width="4"/></g></svg><div class="body"><div class="bob">${palSVG()}</div></div><span class="bub"><em></em><s></s><b></b></span>`;document.body.appendChild(el);
   const body=el.querySelector('.body'),tri=el.querySelector('.tri'),bub=el.querySelector('.bub'),txt=el.querySelector('em'),rest=el.querySelector('s'),act=el.querySelector('.bub b'),spot=document.getElementById('spot');
-  let x=innerWidth/2,y=innerHeight/2,mx=x,my=y,mode='hidden',key=null,get=null,flight=0,typed=0;
+  let x=innerWidth/2,y=innerHeight/2,mx=x,my=y,mode='hidden',key=null,get=null,flight=0,typed=0,said='';
   addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
   const aim=n=>{const r=n.getBoundingClientRect(),[ax,ay]=n.dataset.g==='drop'?[r.right-90,r.bottom-78]:n.matches('input,select')?[r.right-34,r.top+r.height*.62]:[r.left+Math.min(r.width*.7,230),r.top+r.height*.7];
     return[Math.min(ax,Math.max(r.left+8,innerWidth-SZ-12)),ay];};   // by the right edge Neo slides left along the target, so all of it stays on screen
@@ -160,7 +160,8 @@ const Buddy=(()=>{
   };
   requestAnimationFrame(frame);
   return{
-    async point(k,find,text,fast){if(key===k)return;key=k;get=find;if(await fly(find,fast)&&key===k){mode='point';type(text,fast);}else if(key===k)key=null;},
+    async point(k,find,text,fast){if(key===k){if(text!==said&&mode==='point'){said=text;type(text,fast);}return;}   // same target, new words: just say them
+      key=k;said=text;get=find;if(await fly(find,fast)&&key===k){mode='point';type(text,fast);}else if(key===k)key=null;},
     drive(find,fast){key=null;return fly(find,fast);},
     again(){key=null;},
     say(text,buttons){if(mode==='point')type(text,FAST,buttons);},

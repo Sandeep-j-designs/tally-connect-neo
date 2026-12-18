@@ -17,14 +17,17 @@ body.starting #desk{cursor:progress}
 .tk.launching i{animation:launch .9s var(--f-enter) infinite}
 @keyframes launch{50%{transform:translateY(-3px)}}
 
-/* windows grow out of the taskbar and shrink back when closed */
-.win{transform-origin:50% 100%}
+/* windows take turns (friction.js): one goes down into its taskbar button, then the next comes up out of its own.
+   --tx/--ty is the way from the window's middle to its button. Arrivals of new windows are animated in friction.js. */
+.win{animation:none;transition:transform .34s cubic-bezier(.22,1,.36,1),opacity .24s ease-out}
+.win.min,#w-web.min{transform:translate(var(--tx,0px),var(--ty,60px)) scale(.12);opacity:0;pointer-events:none;
+  transition:transform .28s cubic-bezier(.4,0,.2,1),opacity .2s ease-in .08s}
 .win.closing{animation:shut .15s ease-out forwards;pointer-events:none}
 @keyframes shut{to{opacity:0;transform:scale(.95) translateY(8px)}}
-@keyframes rise{from{opacity:0;transform:scale(.94) translateY(12px)}}
-.win:not(.closing){animation:rise .24s var(--f-enter)}
 
 @media(prefers-reduced-motion:reduce){
   #w-web.loading .ctab::before,.wspin{animation-duration:2s}
   .tk.launching i,.win.closing{animation:none}
+  .win,.win.min,#w-web.min{transition:none}
 }
+

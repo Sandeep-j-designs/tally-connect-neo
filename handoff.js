@@ -49,7 +49,7 @@ function dayBook(pos){
 
 addEventListener('message',e=>{
   if(e.origin!==APP||!S||e.data?.type!=='aia:guide')return;
-  S.appGuide=e.data.guide;if(S.appGuide)S.appGuideSeen=true;
+  if((S.appGuide&&S.appGuide.key)!==(e.data.guide&&e.data.guide.key))S.appGuideAt=Date.now();S.appGuide=e.data.guide;if(S.appGuide)S.appGuideSeen=true;
 });
 addEventListener('message',e=>{
   if(e.origin!==APP||!S||e.data?.type!=='aia:posted')return;

@@ -8,7 +8,9 @@ const Human=(()=>{
   async function load(text,mood,signal){
     const k=voice+(LIVE?'':mood)+text;if(kept.has(k))return kept.get(k);
     if(LIVE){const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(voice+'|'+text)))].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,16);
-      const r=await fetch(`voice/${h}.m4a`,{signal});if(!r.ok)throw new Error('This line was not recorded.');const b=await r.arrayBuffer();kept.set(k,b);return b;}
+      let r=await fetch(`voice/${h}.m4a`,{signal});
+      if(!r.ok)r=await post('api/voice',{text},signal);   // not recorded: the hosted site (Vercel) makes it; GitHub Pages has no api/, so the browser voice stands in
+      if(!r.ok)throw new Error('This line was not recorded.');const b=await r.arrayBuffer();kept.set(k,b);return b;}
     const r=await post('/api/voice',{text,mood,voice,keep:!/a button called/.test(text)},signal);
     if(!r.ok){const e=new Error((await r.json().catch(()=>({}))).error||'No voice');e.code=r.status;throw e;}
     const b=await r.arrayBuffer();kept.set(k,b);return b;
