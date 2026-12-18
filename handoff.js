@@ -5,12 +5,13 @@
 const APP_HOME=LIVE?new URL('app/',location.href).href:'http://127.0.0.1:4362/',APP=new URL(APP_HOME).origin;
 
 /* inside the app the app says what comes next (app/guide.js); every one is the person's click, so Neo points and speaks */
-const TALLY_SAVE_MS=2200;
-const GUIDE_PLAN={'call-upload':8,sample:8,reading:9,workbench:9,'bill-row':10,opening:10,'call-check':10,approve:10,'call-sync':11,'sync-open':11,'sync-start':11,'sync-progress':11,'sync-done':11};
+const TALLY_SAVE_MS=2200,TALLY_LOOK_MS=4500;
+const GUIDE_PLAN={'call-upload':8,sample:8,reading:9,workbench:9,'bill-row':10,opening:10,'call-check':10,approve:10,'call-sync':11,'sync-open':11,'sync-start':11,'sync-progress':11,'sync-done':11,'first-done':12};
 function appStep(){
   if(S.page!=='app')return{id:'enter',plan:7,chat:true,user:true,target:'web-enter',say:'Open AI Accountant'};
-  if(S.inTally)return{done:true,user:true,plan:12,win:'tally',target:'tally-row',say:'Here it is in Tally’s Day Book. Your first bill is done.'};   // Tally jumps to the front, so Neo shows what changed
   const g=S.appGuide;
+  if(S.firstDone)return g?.key==='first-done'?{done:true,user:true,plan:12,win:'web',app:true,target:'app-first-done',say:g.say}:{done:true,plan:12,say:'Your first bill is done.'};
+  if(S.inTally)return{done:true,user:true,plan:12,win:'tally',target:'tally-row',say:'Here it is in Tally’s Day Book. Your first bill is done.'};   // Tally jumps to the front, so Neo shows what changed
   if(!g)return{wait:true,plan:9,reading:!!S.appGuideSeen,say:'Your first bill is waiting on the Workbench'};
   return{id:'app-'+g.key,plan:GUIDE_PLAN[g.key]||8,user:true,win:'web',app:true,target:'app-'+g.key,say:g.say};
 }
@@ -19,7 +20,7 @@ function appTarget(){
   const g=S.appGuide,f=$('.appframe');if(!g||!f)return null;
   const o=f.getBoundingClientRect(),l=o.left+g.rect.x,t=o.top+g.rect.y,box={left:l,top:t,width:g.rect.w,height:g.rect.h,right:l+g.rect.w,bottom:t+g.rect.h,x:l,y:t};
   if(box.bottom<o.top||box.top>o.bottom)return null;
-  return{dataset:{g:'app-'+g.key},getBoundingClientRect:()=>box,matches:()=>false,closest:s=>s==='#w-web'?$('#w-web'):null,contains:()=>false};   // not a real node, so it claims no window whose buttons it must step around
+  return{dataset:{g:'app-'+g.key,side:g.side||''},getBoundingClientRect:()=>box,matches:()=>false,closest:s=>s==='#w-web'?$('#w-web'):null,contains:()=>false};   // not a real node, so it claims no window whose buttons it must step around
 }
 /* what the sync counted; a skipped sync (prototype bar) never counted, so it falls back to what Tally holds */
 const readCount=()=>S.sync?.read||SYNC_RESULT.vouchers;
@@ -57,5 +58,9 @@ addEventListener('message',e=>{
   setTimeout(()=>{if(run!==S.run)return;
     S.inTally=[...(S.inTally||[]),...vouchers];
     Object.assign(S.tally,{menu:null,cfg:false,company:S.tally.company||CO});
-    show('tally');track('First bill in Tally (value reached)');},matchMedia('(prefers-reduced-motion: reduce)').matches?200:TALLY_SAVE_MS);
+    show('tally');track('First bill in Tally (value reached)');
+    // after a look at the Day Book, the browser comes back full size on the Workbench, where the day goes on
+    setTimeout(()=>{if(run!==S.run||S.firstDone)return;S.firstDone=true;S.wins.web.max=true;
+      $('.appframe')?.contentWindow?.postMessage({type:'aia:home'},APP);render();
+      wait(1300).then(()=>{if(run===S.run&&S.focus!=='web')show('web');});},calm()?400:TALLY_LOOK_MS);},calm()?200:TALLY_SAVE_MS);
 });

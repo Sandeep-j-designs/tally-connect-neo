@@ -162,7 +162,7 @@ input:focus{box-shadow:0 0 0 2px var(--inp)}
 .ov{position:absolute;display:flex;align-items:center;white-space:nowrap;overflow:hidden;font-size:.9cqw;color:#000}
 
 /* guide + assistant */
-#spot{position:fixed;border:2px solid var(--guide);border-radius:8px;pointer-events:none;z-index:1500;display:none;box-shadow:0 0 0 4px #2f6fe82e}
+#spot{position:fixed;left:0;top:0;will-change:transform;border:2px solid var(--guide);border-radius:8px;pointer-events:none;z-index:1500;display:none;box-shadow:0 0 0 4px #2f6fe82e}
 #buddy{position:fixed;left:0;top:0;z-index:1600;pointer-events:none;display:none;transition:opacity .2s}
 #buddy .tri{position:absolute;left:0;top:0;overflow:visible;filter:drop-shadow(0 1px 3px #0b2a6680)}
 #buddy .body{position:absolute;left:16px;top:15px;width:48px;height:48px;filter:drop-shadow(0 3px 6px #0005)}

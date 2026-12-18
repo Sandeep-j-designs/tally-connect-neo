@@ -110,7 +110,8 @@ const Buddy=(()=>{
   const body=el.querySelector('.body'),tri=el.querySelector('.tri'),bub=el.querySelector('.bub'),txt=el.querySelector('em'),rest=el.querySelector('s'),act=el.querySelector('.bub b'),spot=document.getElementById('spot');
   let x=innerWidth/2,y=innerHeight/2,mx=x,my=y,mode='hidden',key=null,get=null,flight=0,typed=0;
   addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
-  const aim=n=>{const r=n.getBoundingClientRect();return n.dataset.g==='drop'?[r.right-90,r.bottom-78]:n.matches('input,select')?[r.right-34,r.top+r.height*.62]:[r.left+Math.min(r.width*.7,230),r.top+r.height*.7];};
+  const aim=n=>{const r=n.getBoundingClientRect(),[ax,ay]=n.dataset.g==='drop'?[r.right-90,r.bottom-78]:n.matches('input,select')?[r.right-34,r.top+r.height*.62]:[r.left+Math.min(r.width*.7,230),r.top+r.height*.7];
+    return[Math.min(ax,Math.max(r.left+8,innerWidth-SZ-12)),ay];};   // by the right edge Neo slides left along the target, so all of it stays on screen
   const draw=(lean=0,s=1,rot=-35)=>{el.style.transform=`translate(${x-6}px,${y-4}px)`;el.classList.toggle('up',y+SZ>innerHeight);tri.style.transform=`rotate(${rot}deg) scale(${s})`;body.style.transform=`rotate(${lean}deg) scale(${s})`;};
   const quiet=()=>{bub.className='bub';txt.textContent=rest.textContent='';act.innerHTML='';typed++;side=null;spot.style.display='none';};
   let side=null,looked=0;
@@ -123,7 +124,8 @@ const Buddy=(()=>{
       const hit=(a,b)=>Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left))*Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));
       const cost=k=>{const l=x+at[k][0],t=y+at[k][1],b={left:l,top:t,right:l+w,bottom:t+h};if(l<6||t<6||b.right>innerWidth-6||b.bottom>innerHeight-6)return 1e7;return others.reduce((s,o)=>s+hit(b,o)*(o.weight||1),0)+(r?hit(b,r)*3:0);};
       const c=Object.fromEntries(Object.keys(at).map(k=>[k,cost(k)])),best=Object.keys(at).reduce((a,k)=>c[k]<c[a]?k:a);
-      if(!side||c[best]<c[side]-200)side=best;}
+      const want=n&&n.dataset&&n.dataset.side;   // a target can ask for a side when what it must not cover is out of sight here
+      if(want&&c[want]<1e7)side=want;else if(!side||c[best]<c[side]-200)side=best;}
     const keep=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));   // near a screen edge every side can overflow, so the bubble slides back in
     bub.style.left=keep(x+at[side][0],6,innerWidth-w-6)-x+'px';bub.style.top=keep(y+at[side][1],6,innerHeight-h-6)-y+'px';bub.style.transformOrigin=(side[1]==='r'?'0':'100%')+' '+(side[0]==='b'?'0':'100%');
   }
@@ -138,21 +140,25 @@ const Buddy=(()=>{
       x=u*u*x0+2*u*t*cx+t*t*x1;y=u*u*y0+2*u*t*cy+t*t*y1;
       if(p>=1){draw();return done(true);}
       const tx=2*u*(cx-x0)+2*t*(x1-cx),ty=2*u*(cy-y0)+2*t*(y1-cy);   // the arrow turns along its path
-      draw(Math.max(-22,Math.min(22,(x1-x0)/25))*Math.sin(p*Math.PI),1+Math.sin(p*Math.PI)*.25,Math.atan2(ty,tx)*180/Math.PI+90);setTimeout(step,16);};step();});
+      draw(Math.max(-22,Math.min(22,(x1-x0)/25))*Math.sin(p*Math.PI),1+Math.sin(p*Math.PI)*.25,Math.atan2(ty,tx)*180/Math.PI+90);requestAnimationFrame(step);};step();});
   }
   async function type(text,fast,buttons=''){
     const id=++typed;txt.textContent='';rest.textContent=text;act.innerHTML=buttons;side=null;bub.className='bub on';
     for(let i=1;i<=text.length;i++){if(id!==typed)return;txt.textContent=text.slice(0,i);rest.textContent=text.slice(i);if(!fast)await new Promise(r=>setTimeout(r,18+Math.random()*18));}
   }
-  setInterval(()=>{
+  /* every frame the screen draws, so Neo and the highlight move with the target instead of a step behind it */
+  let box='';
+  const frame=()=>{requestAnimationFrame(frame);
     if(mode==='follow'){x+=(mx+30-x)*.2;y+=(my+26-y)*.2;draw();}
-    if(mode==='point'){const n=get();if(!n){spot.style.display='none';return;}
-      [x,y]=aim(n);draw();const r=n.getBoundingClientRect();
-      Object.assign(spot.style,{display:'block',left:r.left-4+'px',top:r.top-4+'px',width:r.width+8+'px',height:r.height+8+'px'});
+    if(mode==='point'){const n=get();if(!n){spot.style.display='none';box='';return;}
+      [x,y]=aim(n);draw();const r=n.getBoundingClientRect(),size=Math.round(r.width)+'x'+Math.round(r.height);
+      spot.style.display='block';spot.style.transform=`translate(${r.left-4}px,${r.top-4}px)`;
+      if(size!==box){box=size;spot.style.width=r.width+8+'px';spot.style.height=r.height+8+'px';}   // size changes rarely; position moves with the page
       el.classList.toggle('near',mx>x-10&&mx<x+SZ&&my>y-10&&my<y+SZ);}      // step aside when the mouse is here
     else el.classList.remove('near');
     place();
-  },16);
+  };
+  requestAnimationFrame(frame);
   return{
     async point(k,find,text,fast){if(key===k)return;key=k;get=find;if(await fly(find,fast)&&key===k){mode='point';type(text,fast);}else if(key===k)key=null;},
     drive(find,fast){key=null;return fly(find,fast);},
