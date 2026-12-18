@@ -2,7 +2,7 @@
 
 A clickable prototype of AI Accountant's setup. Neo, one assistant, helps someone sign up, connect TallyPrime and send their first bill to it, all in one chat.
 
-**Live:** https://iamsoundar26.github.io/tally-connect-zane/
+**Live:** https://sandeep-j-designs.github.io/tally-connect-neo/
 
 The company is Vardhan Precision Components Pvt Ltd, the same made-up company as in AI Accountant V2. Everything is simulated: there is no real Tally, login or account. The sample bill, companies, customer reviews and numbers are made up. Don't enter a real password.
 
