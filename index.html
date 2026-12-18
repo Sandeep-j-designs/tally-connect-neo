@@ -80,6 +80,7 @@ const FAST=new URLSearchParams(location.search).has('test');
 const $=s=>document.querySelector(s);
 const Q=new URLSearchParams(location.search);
 const wait=ms=>new Promise(r=>setTimeout(r,FAST?Math.min(ms,30):ms));
+const pace=ms=>matchMedia('(prefers-reduced-motion: reduce)').matches?Math.min(ms,200):ms;   // waits that only make it feel real are short for people who asked for less motion
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let S,run=0,z=10,t0;
 
@@ -97,7 +98,7 @@ function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';cl
 /* ---------- next step: one definition drives both "guide me" and "do it for me" ---------- */
 function nextStep(){
   const t=S.tally,c=S.con;
-  if(!S.downloaded) return {id:'download',plan:0,chat:true,user:true,target:'download',say:'Download the connector'};
+  if(!S.downloaded) return S.dl>=0?{wait:true,plan:0,say:'Downloading the connector…'}:{id:'download',plan:0,chat:true,user:true,target:'download',say:'Download the connector'};
   if(!S.installed) return S.install<0?{id:'openfile',plan:0,user:true,chat:true,target:'open-file',say:'Open the downloaded file',win:'web'}:{wait:true,plan:0,say:'Installing the connector…'};
   if(c.signing) return {wait:true,plan:0,say:'Signing you in…'};
   if(S.sync){
@@ -122,6 +123,7 @@ function nextStep(){
     }
     if(c.tab!=='config') return {id:'tab',plan:3,win:'connector',target:'con-config',say:'Open Tally Configuration'};
     if(c.field!==t.port) return {id:'port',plan:3,win:'connector',target:'con-port',type:t.port,say:`Type ${t.port} in Port`};
+    if(c.testing||c.saving) return {wait:true,plan:3,say:c.testing?'Testing the connection…':'Saving the configuration…'};
     if(c.tested!==true) return {id:'test',plan:3,win:'connector',target:'con-test',say:'Test the connection'};
     return {id:'save',plan:3,win:'connector',target:'con-save',say:'Save the configuration'};
   }
@@ -182,14 +184,17 @@ const A={
   close:v=>{S.wins[v].open=false;if(S.focus===v){const n=topWin()||'web';if(S.wins[n].open)focusWin(S.wins.web.open&&!beside()?'web':n);}if(v==='tally'){Object.assign(S.tally,{running:false,menu:null,cfg:false,company:null});delete S.grants.reopen;delete S.grants.opentally;track('Tally closed');}},
   nextSt:()=>toast(S.downloaded?'Open the downloaded file to continue':'Download the connector first'),
   invite:()=>toast('Invite sent to your accountant (simulated)'),
-  download:async()=>{if(S.downloaded)return;S.downloaded=true;track('Connector downloaded');},
+  download:async()=>{if(S.downloaded||S.dl>=0)return;const id=S.run;S.dl=0;render();   // 12 MB takes a couple of seconds, like a real download
+    for(let p=8;p<=100;p+=8+Math.round(Math.random()*6)){await wait(pace(150));if(id!==S.run)return;S.dl=Math.min(p,100);render();}
+    S.dl=-1;S.downloaded=true;track('Connector downloaded');render();},
   openFile:async()=>{const id=S.run;S.install=0;show('installer');track('Installer opened');
     for(let p=10;p<=100;p+=10){await wait(260);if(id!==S.run)return;S.install=p;render();} installed();},
   mode:v=>{const first=!S.mode;S.mode=v;S.menu='';track((first?'Chose ':'Switched to ')+(v==='auto'?'“Do it for me”':'“Guide me”'));},
   grant:v=>{S.grants[v]=true;track('Permission given: '+v);},
   tab:v=>{S.con.tab=v;},
-  test:()=>{const c=S.con,t=S.tally;c.tested=t.running&&t.acts==='Both'&&c.field===t.port;track(c.tested?'Connection test passed':'Connection test failed on port '+c.field);},
-  save:()=>{const c=S.con,t=S.tally;if(!(t.running&&t.acts==='Both'&&c.field===t.port)){c.tested=false;return;}c.saved=true;c.tested=true;c.tab='status';track('Tally connected on port '+t.port);},
+  test:async()=>{const c=S.con,t=S.tally,id=S.run;if(c.testing)return;c.testing=true;c.tested=null;render();await wait(pace(1300));if(id!==S.run)return;c.testing=false;   // the connector knocks on Tally's port first
+    c.tested=t.running&&t.acts==='Both'&&c.field===t.port;track(c.tested?'Connection test passed':'Connection test failed on port '+c.field);render();},
+  save:async()=>{const c=S.con,t=S.tally,id=S.run;if(c.saving)return;if(!(t.running&&t.acts==='Both'&&c.field===t.port)){c.tested=false;return;}c.saving=true;render();await wait(pace(900));if(id!==S.run)return;c.saving=false;c.saved=true;c.tested=true;c.tab='status';track('Tally connected on port '+t.port);render();},
   menu:v=>{S.tally.menu=S.tally.menu===v&&v!=='connectivity'?null:v;S.tally.cfg=false;},
   cfg:()=>{S.tally.cfg=true;S.tally.seen=true;S.tally.menu=null;},
   acts:v=>{S.tally.acts=v;if(v==='Both')track('Tally connectivity turned on');},

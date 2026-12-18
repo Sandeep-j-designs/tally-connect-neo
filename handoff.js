@@ -5,7 +5,8 @@
 const APP_HOME=LIVE?new URL('app/',location.href).href:'http://127.0.0.1:4362/',APP=new URL(APP_HOME).origin;
 
 /* inside the app the app says what comes next (app/guide.js); every one is the person's click, so Neo points and speaks */
-const GUIDE_PLAN={'call-upload':8,sample:8,reading:9,'add-upload':9,workbench:9,'call-check':10,approve:10,'call-sync':11,'sync-all':11};
+const TALLY_SAVE_MS=2200;
+const GUIDE_PLAN={'call-upload':8,sample:8,reading:9,workbench:9,'bill-row':10,opening:10,'call-check':10,approve:10,'call-sync':11,'sync-open':11,'sync-start':11,'sync-progress':11,'sync-done':11};
 function appStep(){
   if(S.page!=='app')return{id:'enter',plan:7,chat:true,user:true,target:'web-enter',say:'Open AI Accountant'};
   if(S.inTally)return{done:true,user:true,plan:12,win:'tally',target:'tally-row',say:'Here it is in Tally’s Day Book. Your first bill is done.'};   // Tally jumps to the front, so Neo shows what changed
@@ -51,7 +52,10 @@ addEventListener('message',e=>{
 });
 addEventListener('message',e=>{
   if(e.origin!==APP||!S||e.data?.type!=='aia:posted')return;
-  S.inTally=[...(S.inTally||[]),...e.data.vouchers];
-  Object.assign(S.tally,{menu:null,cfg:false,company:S.tally.company||CO});
-  show('tally');track('First bill in Tally (value reached)');
+  const vouchers=e.data.vouchers,run=S.run;
+  // the result window says it went first; then Tally, which takes a moment to save it, comes forward
+  setTimeout(()=>{if(run!==S.run)return;
+    S.inTally=[...(S.inTally||[]),...vouchers];
+    Object.assign(S.tally,{menu:null,cfg:false,company:S.tally.company||CO});
+    show('tally');track('First bill in Tally (value reached)');},matchMedia('(prefers-reduced-motion: reduce)').matches?200:TALLY_SAVE_MS);
 });

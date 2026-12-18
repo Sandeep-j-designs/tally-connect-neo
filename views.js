@@ -70,6 +70,7 @@ const SETUP_SIDE=[['AI Accountant','settings'],['GST','file'],['Tax & Compliance
 function webHTML(){
   const page=S.page==='signup'||S.page==='login'?authHTML():S.page==='welcome'?welcomeHTML():S.page==='setup'?appShell(setupHTML(),SETUP_SIDE,0,'Set up Tally'):S.page==='app'?appHTML():'';
   let over='';
+  if(S.dl>=0) over+=`<div class="dl" role="status"><div class="row" style="justify-content:flex-start"><span class="tile">${ic('file-text',20)}</span><div><div class="b">AI_Accountant_Connector.exe</div><div class="sm mut">${(12*S.dl/100).toFixed(1)} of 12 MB</div></div></div><div class="prog" style="margin-top:10px"><i style="width:${S.dl}%"></i></div></div>`;
   if(S.downloaded&&!S.installed&&S.install<0) over+=`<div class="dl"><div class="row" style="justify-content:flex-start"><span class="tile">${ic('file-text',20)}</span><div><div class="b">AI_Accountant_Connector.exe</div><div class="sm mut">12 MB · Done</div></div></div><button class="btn" style="margin-top:10px;width:100%" data-a="openFile" data-g="open-file">Open file</button></div>`;
   if(S.voucherModal){const bad=!(+S.vouchers>=100&&+S.vouchers<=5000);
     over+=`<div class="modal"><div class="dlg"><header>Connect ${CO_SHORT}<button data-a="vBack" class="close" aria-label="Close">${ic('x',18)}</button></header><div class="c"><div>Choose how many historical vouchers Tally returns per request. The default is 1,000; a smaller size can reduce load on Tally.</div>
@@ -101,7 +102,7 @@ function conHTML(){
     <section class="cx-card"><h3>Current configuration</h3><dl class="cx-kv"><div><dt>URL</dt><dd>http://localhost</dd></div><div><dt>Port</dt><dd>${c.saved?esc(c.field):'9000'}</dd></div></dl></section>
     <section class="cx-card"><h3>Update configuration</h3><div class="cx-form"><label>Local host<input value="http://localhost" readonly></label><label for="port">Port<input id="port" value="${esc(c.field)}" data-g="con-port" inputmode="numeric"></label></div>
     ${c.tested===true?`<p class="cx-note ok">${ic('check',14)}Connection successful. Tally answers on port ${esc(c.field)}.</p>`:c.tested===false?`<p class="cx-note bad">${ic('circle-x',14)}Couldn’t reach Tally on port ${esc(c.field)}. Check that Tally is open and the port matches.</p>`:''}
-    <div class="cx-acts"><button class="btn o cbtn" data-a="test" data-g="con-test">Test connection</button><button class="btn cbtn" data-a="save" data-g="con-save">Save configuration</button></div></section>
+    <div class="cx-acts"><button class="btn o cbtn" data-a="test" data-g="con-test" aria-busy="${!!c.testing}">${c.testing?'Testing…':'Test connection'}</button><button class="btn cbtn" data-a="save" data-g="con-save" aria-busy="${!!c.saving}">${c.saving?'Saving…':'Save configuration'}</button></div></section>
     <section class="cx-help"><h3>${ic('info',14)}Finding the port in Tally</h3><ol><li>Open TallyPrime</li><li>Go to F1: Help → Settings → Connectivity</li><li>Choose Client/Server configuration</li><li>Set TallyPrime acts as to Both, and Enable ODBC to Yes</li><li>Note the port, and enter it above</li></ol></section>`;
   else{
     const run=S.sync&&S.sync.phase<4;
