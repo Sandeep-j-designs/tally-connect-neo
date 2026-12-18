@@ -5,18 +5,22 @@ const Voice=(()=>{
   let on=true,rec=null,state='idle',want=0,heard='',current=null,hands=false,hrec=null,last=0,spokeAt=0,ear=null,finish=()=>{};
   const WHY={NotAllowedError:'I can’t hear you. Allow the microphone in the address bar, then click the mic again.',NotFoundError:'I can’t find a microphone. You can type to me.',NotReadableError:'Another app is using the microphone. Close it and try again.'},
     BLOCKED='This browser blocks its speech service. Open this page with serve.py, use Chrome, or type to me.';
-  /* Neo is an Indian-English man: Rishi on a Mac, Prabhat in Edge, Ravi on Windows. Never a woman's voice; a British man if none is there. */
+  /* Neo speaks as Suhani (human-voice.js). When a line can't be made, the computer's voice stands in, still an Indian-English woman:
+     Veena on a Mac, Neerja in Edge, Heera on Windows; any Indian-English voice, then any English one. */
   const SHE=/Tara|Neerja|Heera|Veena|Lekha|Kajal|Aditi|Raveena|Swara|Female/i;
-  const pick=()=>{const v=syn.getVoices();return v.find(a=>/Rishi|Prabhat|Ravi/.test(a.name)&&/^en[-_]IN/.test(a.lang))||v.find(a=>/^en[-_]IN/.test(a.lang)&&!SHE.test(a.name))||v.find(a=>/^Daniel/.test(a.name))||v.find(a=>/^en[-_]GB/.test(a.lang)&&!SHE.test(a.name))||v.find(a=>/^en/.test(a.lang));};
+  const pick=()=>{const v=syn.getVoices();return v.find(a=>SHE.test(a.name)&&/^en[-_]IN/.test(a.lang))||v.find(a=>/^en[-_]IN/.test(a.lang))||v.find(a=>/^en/.test(a.lang));};
   const spoken=t=>t.replace(/T2A/g,'').replace(/\b\d{4,5}\b/g,n=>n.split('').join(' '));
   const hush=()=>{if(syn)syn.cancel();Human.stop();current=null;Pal.talking(false);};
   const voice={
-    get on(){return on;},get listening(){return state==='listening';},get hands(){return hands;},
+    get on(){return on;},spoken,get listening(){return state==='listening';},get hands(){return hands;},
     toggle(){on=!on;if(!on)hush();return on;},hush,
     say(text,polite,mood='calm'){                    // polite: skip it if something is still being said
       if(!on||FAST||state==='listening')return;
       if(polite&&current)return;hush();
-      voice.plain(text);   // Rishi says every line, so Neo always sounds the same
+      if(!Human.connected)return voice.plain(text);
+      const me=current={playing:true},mine=()=>current===me;
+      Human.play(spoken(text),mood,mine,()=>{if(mine())Pal.talking(true,true);},()=>{if(mine()){current=null;spokeAt=Date.now();Pal.talking(false);}})
+        .then(played=>{if(!played&&mine())voice.plain(text);});
     },
     plain(text){                                     // the computer's own voice
       if(!syn){current=null;return;}

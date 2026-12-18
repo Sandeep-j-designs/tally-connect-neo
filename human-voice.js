@@ -1,9 +1,8 @@
-/* Neo's human voice: Kokoro, a free model that runs on this computer through serve.py. Nothing is sent out.
-   If it is not there, voice.js uses the browser's voice. */
+/* Neo's human voice: Suhani from Sarvam AI, made through serve.cjs and kept in voice/ (the published site plays those files).
+   If a line is not there, voice.js uses the browser's voice. */
 const Human=(()=>{
-  const ABOUT={af_heart:['Heart','Warm, American'],af_bella:['Bella','Lively, American'],bf_emma:['Emma','Calm, British'],hf_alpha:['Alpha','Hindi voice, a trial'],
-    am_michael:['Michael','Deep, American'],am_fenrir:['Fenrir','Brighter, American'],bm_george:['George','Calm, British'],hm_omega:['Omega','Hindi voice, a trial']};
-  let ctx=null,src=null,tick=0,connected=false,hears=false,voice='am_fenrir',note='';
+  const ABOUT={suhani:['Suhani','Calm, Indian English']};
+  let ctx=null,src=null,tick=0,connected=false,hears=false,voice='suhani',note='';
   if(!LIVE)try{voice=ABOUT[localStorage.pennyVoice]?localStorage.pennyVoice:voice;}catch(e){}
   const kept=new Map(),post=(u,b,signal)=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b),signal});
   async function load(text,mood,signal){
@@ -44,7 +43,7 @@ const Human=(()=>{
 /* ---------- "Neo's voice" window, opened from the prototype bar ---------- */
 const SAMPLE=['Hi, I’m Neo. Let’s connect your Tally together.','happy'];
 function voiceLines(){
-  const p=S.tally.port,d=x=>x.replace(/\b\d{4,5}\b/g,n=>n.split('').join(' '));
+  const p=S.tally.port,d=Voice.spoken;   // the exact words say() sends, so each line is made once
   return[SAMPLE,['May I open TallyPrime?','curious'],['Tally’s connectivity is off. May I turn it on?','curious'],['Which company should I open in Tally?','curious'],
     ...AUTO.filter(Boolean).map((t,i,a)=>[t,i===a.length-1?'proud':'point']),...Object.entries(LINES).map(([k,t])=>[t,lineMood({id:k})]),
     [`Type ${p} here. That’s the port from Tally.`,'point'],[`Your port is ${p}. I’ll remember it. Click Accept.`,'point'],
@@ -55,10 +54,10 @@ const progress=(n,t,m)=>{const p=$('#vprog');if(p)p.innerHTML=m?`<span class="da
 function voiceSheet(){
   const s=$('#sheet');s.style.display='flex';
   s.innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-label="Neo’s voice" style="width:min(480px,100%)"><header>Neo’s voice<button data-a="voiceClose" class="close" aria-label="Close">${ic('x',18)}</button></header><div class="c vs">
-    ${Human.connected?`<p class="mut">Pick a voice to hear it.${Voice.on?'':' Neo is muted now, so turn the voice on first.'}</p>${[['Female','f'],['Male','m']].map(([g,k])=>`<div><h4 class="vh">${g}</h4><div class="vgrid">${Object.entries(Human.ABOUT).filter(([v])=>v[1]===k).map(([v,t])=>`<button class="vopt ${v===Human.voice?'on':''}" aria-pressed="${v===Human.voice}" data-a="voicePick" data-v="${v}"><b>${t[0]}</b><span class="mut sm">${t[1]}</span></button>`).join('')}</div></div>`).join('')}
+    ${Human.connected?`<p class="mut">Click the voice to hear it.${Voice.on?'':' Neo is muted now, so turn the voice on first.'}</p><div class="vgrid">${Object.entries(Human.ABOUT).map(([v,t])=>`<button class="vopt ${v===Human.voice?'on':''}" aria-pressed="${v===Human.voice}" data-a="voicePick" data-v="${v}"><b>${t[0]}</b><span class="mut sm">${t[1]}</span></button>`).join('')}</div>
       <div id="vprog" class="sm mut" aria-live="polite"></div>${Human.note?`<p class="sm danger">${esc(Human.note)}</p>`:''}`
-    :'<p>Neo uses the browser’s voice now. For the human voice, open this page with <b>python3 serve.py</b> from the tally-connect folder.</p>'}
-    <p class="mut sm">The voice is Kokoro, a free model on this computer. What Neo says is not sent anywhere.</p></div></div>`;
+    :'<p>Neo uses the browser’s voice now. For Suhani’s voice, open this page with <b>node serve.cjs</b> from the setup folder, with SARVAM_API_KEY in app/.env.local.</p>'}
+    <p class="mut sm">The voice is Suhani from Sarvam AI. Each line is made once, sent to Sarvam only then, and kept in setup/voice.</p></div></div>`;
 }
 function voiceActions(){Object.assign(A,{
   voice:()=>{voiceSheet();if(Human.connected)Human.prepare(voiceLines(),progress);},

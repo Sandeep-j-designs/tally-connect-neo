@@ -36,4 +36,4 @@ To run it locally, serve this folder with `python3 -m http.server` and open it w
 
 ## Credits
 
-Pointer movement adapted from Clicky (see `LICENSE-clicky.txt`). Voice made with Kokoro. Bills are read with pdf.js, Tesseract.js and Pyodide. TallyPrime is a product of Tally Solutions; this prototype is not connected with them.
+Pointer movement adapted from Clicky (see `LICENSE-clicky.txt`). Voice: Suhani from Sarvam AI; each line is made once and kept in `voice/`. Bills are read with pdf.js, Tesseract.js and Pyodide. TallyPrime is a product of Tally Solutions; this prototype is not connected with them.
