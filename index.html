@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="connector.css">
 <link rel="stylesheet" href="neo-chat.css">
 <link rel="stylesheet" href="handoff.css">
+<link rel="stylesheet" href="friction.css">
 </head>
 <body>
 <div id="bar">
@@ -119,7 +120,7 @@ function nextStep(){
       if(t.menu==='connectivity') return st('cs','tally-cs','Open Client/Server configuration');
       if(t.menu==='settings') return st('conn','tally-connectivity','Choose Connectivity');
       if(t.menu==='help') return st('set','tally-settings','Choose Settings');
-      return st('help','tally-help','Click F1: Help');
+      return st('help','tally-help','Press F1: Help');
     }
     if(c.tab!=='config') return {id:'tab',plan:3,win:'connector',target:'con-config',say:'Open Tally Configuration'};
     if(c.field!==t.port) return {id:'port',plan:3,win:'connector',target:'con-port',type:t.port,say:`Type ${t.port} in Port`};
@@ -134,7 +135,7 @@ function companyStep(plan){
   const t=S.tally, st=(id,target,say)=>({id,plan,win:'tally',target,say,key:'company',ask:'Which company should I open in Tally?',yes:'Vardhan Precision Components'});
   if(t.menu==='select') return st('pick','tally-co','Pick Vardhan Precision Components');
   if(t.menu==='company') return st('sel','tally-select','Choose Select');
-  return st('comp','tally-company','Click K: Company');
+  return st('comp','tally-company','Press K: Company');
 }
 
 /* ---------- rendering (screens are in views.js) ---------- */
@@ -417,5 +418,6 @@ if(FAST)(async()=>{
   const p=document.createElement('pre');p.id='result';p.style.display='none';p.textContent=JSON.stringify({gap,vh:innerHeight,mode,done:!!nextStep().done,steps:n,miss,last:nextStep().say,bill:S.docs.map(d=>[d.vendor,d.no,sum(d).total,d.sync,d.ms|0]),events:S.log.map(r=>r[2])});document.body.appendChild(p);
 })();
 </script>
+<script src="friction.js"></script>
 </body>
 </html>

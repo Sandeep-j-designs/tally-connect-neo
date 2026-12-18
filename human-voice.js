@@ -47,7 +47,7 @@ function voiceLines(){
   return[SAMPLE,['May I open TallyPrime?','curious'],['Tally’s connectivity is off. May I turn it on?','curious'],['Which company should I open in Tally?','curious'],
     ...AUTO.filter(Boolean).map((t,i,a)=>[t,i===a.length-1?'proud':'point']),...Object.entries(LINES).map(([k,t])=>[t,lineMood({id:k})]),
     [`Type ${p} here. That’s the port from Tally.`,'point'],[`Your port is ${p}. I’ll remember it. Click Accept.`,'point'],
-    ['Take your time. Want a hand?','care'],['I couldn’t reach Tally. Let’s check the port together.','worry'],['You’re connected. Well done!','proud'],
+    ['Take your time. Want a hand?','care'],['I couldn’t reach Tally. Let’s check the port together.','worry'],['You’re connected.','proud'],
     ...BRAIN.map(b=>[(String(b[1]).match(/^\(\)=>'([^']+)'$/)||[])[1],b[2]]).filter(x=>x[0])].map(([t,m])=>[d(t),m]);
 }
 const progress=(n,t,m)=>{const p=$('#vprog');if(p)p.innerHTML=m?`<span class="danger">${esc(m)}</span>`:n===t?'All lines are ready.':`<div class="prog"><i style="width:${n/t*100}%"></i></div>Getting lines ready: ${n} of ${t}`;};

@@ -54,7 +54,7 @@ function billStep(){
   }
   if(open.some(d=>d.status==='extracting'))return{wait:true,plan:9,reading:true,say:'Reading your bill…'};
   if(open.some(d=>d.status==='approved'&&d.sync!=='Synced')){
-    const a=S.a2t,g={key:'a2t',ask:'Approved! May I send it to Tally now?',yes:'Send to Tally'};
+    const a=S.a2t,g={key:'a2t',ask:'Approved. May I send it to Tally now?',yes:'Send to Tally'};
     if(!a||a.state!=='done'){
       if(!S.tally.running)return{id:'reopen2',plan:11,target:'task-tally',say:'Open Tally so I can send the bill'};
       if(!S.tally.company)return companyStep(11);
@@ -62,13 +62,13 @@ function billStep(){
     if(a&&a.state==='run')return{wait:true,plan:11,sending:true,say:'Sending it to Tally…'};
     if(a)return w('a2tgo',11,'a2t-go','Click Sync to Tally',g);
     if(S.page!=='desk'&&S.page!=='dash')return w('desk2',11,S.page==='bill'?'bill-back':'side-desk','Go back to the Workbench',g);
-    return w('a2t',11,'desk-sync','Approved! Now click Sync to Tally to send it.',g);
+    return w('a2t',11,'desk-sync','Approved. Now click Sync to Tally to send it.',g);
   }
   if(S.a2t&&S.a2t.state==='run')return{wait:true,plan:11,sending:true,say:'Sending it to Tally…'};
   if(S.a2t)return w('a2tdone',11,'a2t-done','It’s in Tally. Click Done.');
   if(open.length)return{done:true,plan:12,say:open.length>1?`All ${open.length} bills are in Tally.`:'Your first bill is in Tally.'};
   if(['dash','desk','bill'].includes(S.page))return w('upload',8,'desk-upload',S.docs.length?'I couldn’t open that file. Try another one.':'Click Upload documents');
-  return w('desk',8,'side-desk','You’re connected! Now let’s do your first bill. Open the Workbench.');
+  return w('desk',8,'side-desk','You’re connected. Now let’s do your first bill. Open the Workbench.');
 }
 /* under the step, in Neo's panel */
 function billNote(st){

@@ -1,0 +1,30 @@
+/* friction.js: the beats that make clicks feel like real software. Only transform and opacity move. */
+:root{--f-enter:cubic-bezier(.22,1,.36,1)}
+
+/* a page loading in the browser: the tab spins, a bar runs under the address bar, the old page waits on top */
+#w-web.loading{cursor:progress}
+#w-web.loading .ctab img{opacity:0}
+#w-web.loading .ctab::before{content:"";position:absolute;left:13px;top:8px;width:14px;height:14px;box-sizing:border-box;border:2px solid #c4c7c5;border-top-color:#1a73e8;border-radius:50%;animation:turn .7s linear infinite}
+.navshot{position:absolute;z-index:30;overflow:hidden;background:#fff;pointer-events:auto;cursor:progress}
+.navbar{position:absolute;left:0;right:0;height:2px;z-index:31;background:#1a73e8;transform-origin:left;transform:scaleX(0);pointer-events:none}
+
+/* a button waiting for a server */
+.btn.working{cursor:progress;pointer-events:none}
+.wspin{display:inline-block;width:14px;height:14px;box-sizing:border-box;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;opacity:.8;animation:turn .7s linear infinite}
+
+/* an app starting from the taskbar */
+body.starting #desk{cursor:progress}
+.tk.launching i{animation:launch .9s var(--f-enter) infinite}
+@keyframes launch{50%{transform:translateY(-3px)}}
+
+/* windows grow out of the taskbar and shrink back when closed */
+.win{transform-origin:50% 100%}
+.win.closing{animation:shut .15s ease-out forwards;pointer-events:none}
+@keyframes shut{to{opacity:0;transform:scale(.95) translateY(8px)}}
+@keyframes rise{from{opacity:0;transform:scale(.94) translateY(12px)}}
+.win:not(.closing){animation:rise .24s var(--f-enter)}
+
+@media(prefers-reduced-motion:reduce){
+  #w-web.loading .ctab::before,.wspin{animation-duration:2s}
+  .tk.launching i,.win.closing{animation:none}
+}

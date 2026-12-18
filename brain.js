@@ -2,17 +2,17 @@
    Replies are written by hand. A live model can replace talk() later, see VERSIONS.md. */
 const LINES={download:'Let’s install the connector.',openfile:'Open the file you just downloaded. I’ll notice when you do.',
    // spoken and shown beside the cursor
-  opentally:'Let’s open TallyPrime. It’s in the taskbar.',help:'Now let’s find your port. Click F1: Help.',set:'Good. Now choose Settings.',conn:'Now Connectivity, at the bottom.',
+  opentally:'Let’s open TallyPrime. It’s in the taskbar.',help:'Now let’s find your port. Press F1 for Help.',set:'Good. Now choose Settings.',conn:'Now Connectivity, at the bottom.',
   cs:'Open Client/Server configuration.',both:'Tally can’t share its data yet. Set this to Both.',tab:'Now tell the connector. Open Tally Configuration.',
-  test:'Let’s check it works. Click Test Connection.',save:'It works! Save it so you never do this again.',
-  comp:'Last thing in Tally. Click K: Company.',sel:'Choose Select.',pick:'There it is. Pick Vardhan Precision Components.',back:'Back to the setup page.',
-  connect:'Found your company! Click Connect.',start:'Your choice: pick how many vouchers per request, then start.',enter:'Your books are in. Open AI Accountant when you’re ready.',reopen:'Tally closed, so the sync paused. Open it again here.',
-  desk:'You’re connected! Now let’s do your first bill. Open the Workbench.',desk2:'Go back to the Workbench.',vview:'Your bill is here. Switch to Voucher view to open it.',upload:'Click Upload documents.',pickbill:'Choose a bill from your computer, or drop it here.',updone:'It’s uploaded. Click Done.',openbill:'I’ve read it. Click the file to check it.',
-  a2t:'Approved! Now click Sync to Tally to send it.',a2tgo:'Click Sync to Tally.',a2tdone:'It’s in Tally. Click Done.',reopen2:'Open Tally so I can send the bill.'};
+  test:'Let’s check it works. Click Test Connection.',save:'The connection works. Save it, so you won’t need to do this again.',
+  comp:'Last thing in Tally. Press K for Company.',sel:'Choose Select.',pick:'There it is. Pick Vardhan Precision Components.',back:'Back to the setup page.',
+  connect:'Your company is here. Click Connect.',start:'Now I’ll bring in your vouchers from Tally. Click Connect and start sync.',enter:'Your books are in. Open AI Accountant when you’re ready.',reopen:'Tally closed, so the sync paused. Open it again here.',
+  desk:'You’re connected. Now let’s do your first bill. Open the Workbench.',desk2:'Go back to the Workbench.',vview:'Your bill is here. Switch to Voucher view to open it.',upload:'Click Upload documents.',pickbill:'Choose a bill from your computer, or drop it here.',updone:'It’s uploaded. Click Done.',openbill:'I’ve read it. Click the file to check it.',
+  a2t:'Approved. Now click Sync to Tally to send it.',a2tgo:'Click Sync to Tally.',a2tdone:'It’s in Tally. Click Done.',reopen2:'Open Tally so I can send the bill.'};
 const line=st=>st.id==='connect'&&st.chat?'I can see your company. Shall I connect this one?':st.id==='accept'?`Your port is ${S.tally.port}. I’ll remember it. Click Accept.`:st.id==='port'?`Type ${S.tally.port} here. That’s the port from Tally.`:st.id==='upload'?st.say:LINES[st.id]||st.say;
 /* how each step line should sound */
 const lineMood=st=>({save:'happy',connect:'happy',enter:'proud',reopen:'worry',start:'curious',desk:'proud',openbill:'happy',fill:'care',a2t:'happy',a2tdone:'proud'})[st.id]||'point';
-const AUTO=['','I’ll open TallyPrime for you.','Let me find your port.','Now I’ll connect them.','Next, your company.','Almost there.','Your books are syncing. Just keep Tally open.','We did it!','Let’s do your first bill.','Reading your bill.','I’ve read it. Let’s check it together.','Now let’s send it to Tally.','Your first bill is in Tally. Well done!'];
+const AUTO=['','I’ll open TallyPrime for you.','Let me find your port.','Now I’ll connect them.','Next, your company.','Almost there.','Your books are syncing. Just keep Tally open.','Setup is done.','Let’s do your first bill.','Reading your bill.','I’ve read it. Let’s check it together.','Now let’s send it to Tally.','Your first bill is in Tally.'];
 
 const again=()=>{Buddy.again();lastSaid='';};
 const go=m=>{if(S.mode!==m)A.mode(m);again();};
@@ -40,7 +40,7 @@ const BRAIN=[
   [/(close|shut|turn off|quit).*(browser|tab|website|page)|(browser|tab|website|page).*(close|shut)/,()=>'Yes, you can close the browser. The sync carries on as long as Tally stays open.','happy'],
   [/(close|shut|turn off|quit).*(tally|computer|laptop|pc)|tally.*(close|open all)/,()=>'Please keep Tally open with your company loaded. If it closes, the sync pauses and continues when you open it again.','care'],
   [/(how long|how much time|when will|time.*(take|left)|minutes|hours)/,()=>'It depends on how much data you have, so I won’t guess. I’ll tell you when it’s done.','calm'],
-  [/(company|companies).*(missing|not|find|where|see)|(missing|don'?t see|can'?t (see|find)).*compan/,()=>'It has to be open in Tally first. Click K: Company, then Select, and pick it. It then appears on the setup page.','think'],
+  [/(company|companies).*(missing|not|find|where|see)|(missing|don'?t see|can'?t (see|find)).*compan/,()=>'It has to be open in Tally first. Press K for Company, then choose Select, and pick it. It then appears on the setup page.','think'],
   [/(accountant|someone else|invite|my ca\b)/,()=>'If your accountant has Tally, use Invite on the first page. They can finish this part for you.','calm'],
   [/(who are you|your name|what are you|are you (a )?(human|real|ai|bot))/,()=>`I’m ${NAME}, your assistant in AI Accountant. I’m software, not a person. I point, I explain, and I can click for you.`,'happy'],
   [/(human|support|call me|real person|agent)/,()=>'In this prototype I can’t reach a person. In the product, I’d hand you to support with your exact step.','care'],

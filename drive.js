@@ -18,7 +18,7 @@ const moodBeforeDrive=baseMood;
 baseMood=function(st){if(stepBack(st))return S.paused?'care':asking()?'curious':'point';return moodBeforeDrive(st);};
 
 /* the card */
-const doing=s=>s.replace(/^(Click|Choose|Open|Set|Type|Test|Save|Pick|Note)\b/,w=>({Click:'Clicking',Choose:'Choosing',Open:'Opening',Set:'Setting',Type:'Typing',Test:'Testing',Save:'Saving',Pick:'Picking',Note:'Noting'})[w]);
+const doing=s=>s.replace(/^(Click|Press|Choose|Open|Set|Type|Test|Save|Pick|Note)\b/,w=>({Click:'Clicking',Press:'Pressing',Choose:'Choosing',Open:'Opening',Set:'Setting',Type:'Typing',Test:'Testing',Save:'Saving',Pick:'Picking',Note:'Noting'})[w]);
 function driveHTML(st){
   const q=asking(),where=st.win==='connector'?'the connector':'TallyPrime',n=Math.min(5,setupAt()+1),t=S.tally,both=t.acts==='Both'&&t.seen&&!t.cfg;
   const parts=setupAt()===2?[t.running,t.running&&both,S.con.saved]:null;
