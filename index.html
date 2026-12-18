@@ -308,7 +308,7 @@ async function oneStep(){                          // does a single step, then h
 /* a click somewhere else inside the window she is pointing at */
 document.addEventListener('click',e=>{
   if(!e.isTrusted||S.mode!=='manual')return;const st=nextStep(),el=targetEl(st),w=e.target.closest('.win');
-  if(!el||!w||!el.closest('.win')||w!==el.closest('.win')||el.contains(e.target)||e.target.closest('input,.tbar,#ai'))return;
+  if(st.done||!el||!w||!el.closest('.win')||w!==el.closest('.win')||el.contains(e.target)||e.target.closest('input,.tbar,#ai'))return;
   const k=stepKey(st);setTimeout(()=>{if(stepKey(nextStep())!==k||!S.mode)return;Pal.react('care',1800);Buddy.say('Not that one. It’s right here.');track('Clicked elsewhere at: '+st.say);},60);
 },true);
 /* hold to talk: the button, or Option/Alt */

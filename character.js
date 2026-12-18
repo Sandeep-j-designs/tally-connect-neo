@@ -124,7 +124,8 @@ const Buddy=(()=>{
       const cost=k=>{const l=x+at[k][0],t=y+at[k][1],b={left:l,top:t,right:l+w,bottom:t+h};if(l<6||t<6||b.right>innerWidth-6||b.bottom>innerHeight-6)return 1e7;return others.reduce((s,o)=>s+hit(b,o)*(o.weight||1),0)+(r?hit(b,r)*3:0);};
       const c=Object.fromEntries(Object.keys(at).map(k=>[k,cost(k)])),best=Object.keys(at).reduce((a,k)=>c[k]<c[a]?k:a);
       if(!side||c[best]<c[side]-200)side=best;}
-    bub.style.left=at[side][0]+'px';bub.style.top=at[side][1]+'px';bub.style.transformOrigin=(side[1]==='r'?'0':'100%')+' '+(side[0]==='b'?'0':'100%');
+    const keep=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));   // near a screen edge every side can overflow, so the bubble slides back in
+    bub.style.left=keep(x+at[side][0],6,innerWidth-w-6)-x+'px';bub.style.top=keep(y+at[side][1],6,innerHeight-h-6)-y+'px';bub.style.transformOrigin=(side[1]==='r'?'0':'100%')+' '+(side[0]==='b'?'0':'100%');
   }
   function fly(find,fast){
     if(mode==='hidden'){const f=[...document.querySelectorAll('#ai .obface,#face')].map(n=>n.getBoundingClientRect()).filter(r=>r.width).pop();if(f){x=f.left;y=f.top;}}   // leaves from the face in the chat

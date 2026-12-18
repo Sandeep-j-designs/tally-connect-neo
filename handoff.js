@@ -5,10 +5,10 @@
 const APP_HOME=LIVE?new URL('app/',location.href).href:'http://127.0.0.1:4362/',APP=new URL(APP_HOME).origin;
 
 /* inside the app the app says what comes next (app/guide.js); every one is the person's click, so Neo points and speaks */
-const GUIDE_PLAN={'call-upload':8,sample:8,'add-upload':9,workbench:9,'call-check':10,approve:10,'call-sync':11,'sync-all':11};
+const GUIDE_PLAN={'call-upload':8,sample:8,reading:9,'add-upload':9,workbench:9,'call-check':10,approve:10,'call-sync':11,'sync-all':11};
 function appStep(){
   if(S.page!=='app')return{id:'enter',plan:7,chat:true,user:true,target:'web-enter',say:'Open AI Accountant'};
-  if(S.inTally)return{done:true,plan:12,say:'Your first bill is in Tally.'};
+  if(S.inTally)return{done:true,user:true,plan:12,win:'tally',target:'tally-row',say:'Here it is in Tally’s Day Book. Your first bill is done.'};   // Tally jumps to the front, so Neo shows what changed
   const g=S.appGuide;
   if(!g)return{wait:true,plan:9,reading:!!S.appGuideSeen,say:'Your first bill is waiting on the Workbench'};
   return{id:'app-'+g.key,plan:GUIDE_PLAN[g.key]||8,user:true,win:'web',app:true,target:'app-'+g.key,say:g.say};
@@ -39,7 +39,7 @@ const appHTML=()=>`<iframe class="appframe" src="${esc(S.appSrc)}" title="AI Acc
 /* Tally's Day Book, drawn over the Gateway screen, with what AI Accountant just sent */
 const tallyDate=d=>new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'2-digit'}).replace(/ /g,'-');
 function dayBook(pos){
-  const rows=S.inTally.map(v=>`<tr><td>${tallyDate(v.date)}</td><td>${esc(v.party)}</td><td>Purchase</td><td>${esc(v.no)}</td><td class="r">${plain(v.amount)}</td></tr>`).join('');
+  const rows=S.inTally.map((v,i)=>`<tr${i===S.inTally.length-1?' data-g="tally-row"':''}><td>${tallyDate(v.date)}</td><td>${esc(v.party)}</td><td>Purchase</td><td>${esc(v.no)}</td><td class="r">${plain(v.amount)}</td></tr>`).join('');
   return`<div class="tdb" style="${pos(230,96,980,250)}"><div class="tdb-h"><b>Day Book</b><span>${CO}</span><span>${tallyDate(new Date())}</span></div>
     <table><thead><tr><th>Date</th><th>Particulars</th><th>Vch Type</th><th>Vch No.</th><th class="r">Debit Amount</th></tr></thead><tbody>${rows}</tbody></table>
     <p>Sent from AI Accountant</p></div>`;
