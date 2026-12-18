@@ -115,7 +115,7 @@ Object.assign(A,{
   /* the same setup in two ways; what is already done stays done when the user switches */
   obManual:()=>{if(S.mode)S.ob.mode=S.mode;Object.assign(S,{page:'setup',manual:true,chatSetup:false,mode:null,settling:false,thinking:false,confirm:null,menu:''});show('web');Voice.hush();track('Chose manual setup');},
   obChat:()=>{const o=S.ob,ready=billsOn();if(ready){o.done=true;}
-    Object.assign(S,{manual:false,chatSetup:true,voucherModal:false,mode:o.done?o.mode:null,page:ready?(S.page==='setup'?'dash':S.page):'welcome'});track(ready?'Asked for Neo':'Back to the chat');},
+    Object.assign(S,{manual:false,chatSetup:true,voucherModal:false,mode:o.done?o.mode:null,page:ready?(S.page==='setup'?'welcome':S.page):'welcome'});track(ready?'Asked for Neo':'Back to the chat');},
   obAsk:()=>{const o=S.ob,q=(o.text||'').trim();if(!q||o.busy)return;
     const ques=/\?$|^(what|why|how|is|are|who|do|does|can|will|where)\b/i.test(q),hit=OBQA.find(x=>x[0].test(q));
     if(ques)return reply(q,hit?hit[1]:'I can’t answer that yet. I know about safety, the connector and these questions.');

@@ -79,3 +79,17 @@ p.obh,.full p.obh,#ai:not(.full) p.obh{font-size:15px;line-height:1.6;font-weigh
 .chips button:hover{background:#fff;border-color:var(--p);color:var(--p)}
 .hint{color:var(--mut2)}.hint:empty{display:none}
 @media(prefers-reduced-motion:reduce){.wlog summary>.ic:last-child,.nask .obo button,.nask .obo button>.ic{transition:none;transform:none}}
+
+/* The steps inside a card read as one stepper: icons joined by a line that turns green as steps finish, no row dividers */
+#tin .nask,#ai:not(.full) #tin .nask{gap:16px;padding:20px 20px 20px}
+#tin .nask .lrows li,#tin .ncard .lrows li,#tin .nask .lrows li:last-child,#tin .ncard .lrows li:last-child{position:relative;gap:12px;padding:0 0 18px;border:0}
+#tin .nask .lrows li:last-child,#tin .ncard .lrows li:last-child{padding-bottom:0}
+#tin .nask .lrows li:not(:last-child)::before,#tin .ncard .lrows li:not(:last-child)::before{content:'';position:absolute;inset-inline-start:9px;top:26px;bottom:4px;width:2px;border-radius:1px;background:var(--line)}
+#tin .nask .lrows li.done:not(:last-child)::before,#tin .ncard .lrows li.done:not(:last-child)::before{background:var(--ok)}
+#tin .nask .lrows .ck,#tin .ncard .lrows .ck{width:20px;height:20px;margin-top:1px}
+#tin .nask .lrows b,#tin .ncard .lrows b{display:block;font-size:15px;line-height:22px;font-weight:400;color:var(--fg)}
+#tin .nask .lrows .doing b{font-weight:500}
+#tin .nask .lrows .later b{color:var(--mut)}
+#tin .nask .lrows small,#tin .ncard .lrows small{display:block;margin-top:2px;font-size:13px;line-height:18px;color:var(--mut)}
+#tin .nask .lrows .prog{margin-top:10px}
+#tin .nask .lrows+.obt,#tin .nask .lrows+.obq,#tin .nask .prog+.obq{margin-top:4px}

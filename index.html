@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="desktop.css">
 <link rel="stylesheet" href="connector.css">
 <link rel="stylesheet" href="neo-chat.css">
-<link rel="stylesheet" href="v2app.css">
+<link rel="stylesheet" href="handoff.css">
 </head>
 <body>
 <div id="bar">
@@ -30,7 +30,7 @@
   <label>Tally port <input type="number" id="sPort" value="9090"></label>
   </span>
   <button data-a="skip">Skip to Tally</button>
-  <button data-a="skipBill">Skip to first bill</button>
+  <button data-a="skipBill">Skip to AI Accountant</button>
   <button data-a="voice">Voice</button>
   <button data-a="moods">Moods</button>
   <button data-a="logToggle">Tracking log</button>
@@ -66,7 +66,7 @@
 <script src="icons.js"></script>
 <script src="views.js"></script>
 <script src="bill.js"></script>
-<script src="v2app.js"></script>
+<script src="sync-result.js"></script>
 <script>
 const FAST=new URLSearchParams(location.search).has('test');
 </script>
@@ -106,7 +106,7 @@ function nextStep(){
       if(!t.company) return companyStep(6);
       return {wait:true,plan:6,say:S.sync.phase<0?'Waiting for Sample Traders to finish syncing. Yours starts automatically.':'Syncing. You can close the browser, but keep Tally open.'};
     }
-    return billStep();
+    return appStep();
   }
   if(!t.running) return {id:'opentally',plan:1,target:'task-tally',say:'Open TallyPrime',ask:'May I open TallyPrime?',yes:'Open Tally'};
   if(!c.saved){
@@ -204,7 +204,7 @@ const A={
   startSync:()=>{const v=+S.vouchers;if(!(v>=100&&v<=5000))return toast('Vouchers per request must be 100 to 5,000');
     if(S.chatSetup)show('web');
     S.voucherModal=false;S.connected=true;S.sync={phase:S.queued?-1:0,pct:4};track('Sync started, vouchers per request '+v);syncLoop();},
-  enter:()=>{S.page='dash';track('Reached dashboard');},
+  enter:()=>enterApp(),
   q:v=>answer(v),
   mute:()=>{const on=Voice.toggle();track(on?'Voice on':'Voice off');},
   pop:v=>{S.menu=S.menu===v?'':v;},
@@ -223,7 +223,7 @@ const A={
     s.querySelectorAll('.pal').forEach(p=>Pal.set(p,p.dataset.m));},
   logToggle:()=>{const l=$('#log');l.style.display=l.style.display==='block'?'none':'block';},
   reset:()=>{forget();boot();},
-  skipBill:()=>{boot();Object.assign(S,{downloaded:true,installed:true,install:100,connected:true,sync:{phase:4,pct:100},page:'dash',mode:'manual',chatSetup:true,ob:demoOb()});ticks(5);Object.assign(S.con,{field:S.tally.port,tested:true,saved:true});Object.assign(S.tally,{running:true,seen:true,acts:'Both',company:CO});S.wins.tally.open=true;track('Skipped to the first bill');render();focusWin('web');},
+  skipBill:()=>{boot();Object.assign(S,{downloaded:true,installed:true,install:100,connected:true,sync:{phase:4,pct:100},page:'welcome',mode:'manual',chatSetup:true,ob:demoOb()});ticks(5);Object.assign(S.con,{field:S.tally.port,tested:true,saved:true});Object.assign(S.tally,{running:true,seen:true,acts:'Both',company:CO});S.wins.tally.open=true;track('Skipped to AI Accountant');enterApp();render();focusWin('web');},
   skip:()=>{boot();Object.assign(S,{page:'welcome',chatSetup:true,ob:demoOb(),mode:'auto',downloaded:true,installed:true,install:100});ticks(2);track('Skipped to Tally setup');}
 };
 function installed(){
@@ -231,11 +231,14 @@ function installed(){
   track('Connector installed, signed in with one-time code');render();focusWin(man?'connector':'web');render();
   wait(man?1600:1100).then(()=>{if(id!==S.run)return;S.con.signing=false;S.chat.push({ok:STEPS[1][0],sub:'Signed in as '+myEmail()});Pal.react('happy',1500);if(man)focusWin('web');render();});
 }
+/* masters first, then the vouchers one request at a time, each as big as the user chose; the count is what was actually read */
 async function syncLoop(){
-  const id=S.run,y=S.sync,dead=()=>id!==S.run||y!==S.sync;
+  const id=S.run,y=S.sync,dead=()=>id!==S.run||y!==S.sync,total=SYNC_RESULT.vouchers;Object.assign(y,{size:+S.vouchers,read:0,requests:0});
   if(y.phase<0){await wait(5000);if(dead())return;y.phase=0;}
   while(y.pct<100){await wait(420);if(dead())return;if(y.paused||!S.tally.running||!S.tally.company){render();continue;}
-    y.pct=Math.min(100,y.pct+4);y.phase=y.pct>=100?4:y.pct>=55?2:y.pct>=20?1:0;render();}
+    if(y.pct<55){y.pct=Math.min(55,y.pct+4);y.phase=y.pct>=20?1:0;}
+    else{y.read=Math.min(total,y.read+y.size);y.requests++;y.pct=55+45*y.read/total;y.phase=y.read>=total?4:2;}
+    render();}
   y.phase=4;track('Sync complete');focusWin('web');if(S.manual)toast('Sync complete. We would also email you.');render();
 }
 
@@ -246,6 +249,7 @@ function targetEl(st){
     const w=$('#w-'+st.win);
     if(!w||S.focus!==st.win&&!(beside(st)&&topWin()===st.win))return $(`[data-g="task-${st.win}"]`);
   }
+  if(st.app)return appTarget();
   return $(`[data-g="${st.target}"]`);
 }
 let lastSaid='',since=0,nudged='';
@@ -289,7 +293,7 @@ function frame(){
   const el=!st.chat&&!S.bye&&targetEl(st);if(!el)return Buddy.hide();   // nothing to point at: Neo is in the chat
   const g=el.dataset.g,swap=g.startsWith('task-')&&st.target!==g;
   const text=swap?`First, switch to ${{web:'the browser',tally:'TallyPrime',connector:'the connector'}[st.win]} here.`:line(st);
-  Buddy.point(S.run+g+text,()=>$(`[data-g="${g}"]`),text,FAST);
+  Buddy.point(S.run+g+text,()=>g.startsWith('app-')?appTarget():$(`[data-g="${g}"]`),text,FAST);
   if(!FAST&&!st.user&&!S.confirm&&nudged!==k&&Date.now()-since>14000&&!Voice.listening){nudged=k;track('Offered help at: '+st.say); // offer help once per step
     Buddy.say('Take your time. Want a hand?','<button data-a="one">Do this one for me</button><button data-a="sayAgain">Say it again</button>');S.offered=k;Voice.say('Take your time. Want a hand?',true,'care');}
 }
@@ -378,6 +382,7 @@ if(FAST)document.head.insertAdjacentHTML('beforeend','<style>*{animation:none!im
 <script src="beside.js"></script>
 <script src="drive.js"></script>
 <script src="talk.js"></script>
+<script src="handoff.js"></script>
 <script>
 voiceActions();billActions();forget();boot();
 Human.check().then(()=>{if(Human.connected&&!FAST)Human.prepare(voiceLines());});

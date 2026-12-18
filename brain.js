@@ -6,7 +6,7 @@ const LINES={download:'Let’s install the connector.',openfile:'Open the file y
   cs:'Open Client/Server configuration.',both:'Tally can’t share its data yet. Set this to Both.',tab:'Now tell the connector. Open Tally Configuration.',
   test:'Let’s check it works. Click Test Connection.',save:'It works! Save it so you never do this again.',
   comp:'Last thing in Tally. Click K: Company.',sel:'Choose Select.',pick:'There it is. Pick Vardhan Precision Components.',back:'Back to the setup page.',
-  connect:'Found your company! Click Connect.',start:'Your choice: pick how many vouchers per request, then start.',enter:'All done! Come on in.',reopen:'Tally closed, so the sync paused. Open it again here.',
+  connect:'Found your company! Click Connect.',start:'Your choice: pick how many vouchers per request, then start.',enter:'Your books are in. Open AI Accountant when you’re ready.',reopen:'Tally closed, so the sync paused. Open it again here.',
   desk:'You’re connected! Now let’s do your first bill. Open the Workbench.',desk2:'Go back to the Workbench.',vview:'Your bill is here. Switch to Voucher view to open it.',upload:'Click Upload documents.',pickbill:'Choose a bill from your computer, or drop it here.',updone:'It’s uploaded. Click Done.',openbill:'I’ve read it. Click the file to check it.',
   a2t:'Approved! Now click Sync to Tally to send it.',a2tgo:'Click Sync to Tally.',a2tdone:'It’s in Tally. Click Done.',reopen2:'Open Tally so I can send the bill.'};
 const line=st=>st.id==='connect'&&st.chat?'I can see your company. Shall I connect this one?':st.id==='accept'?`Your port is ${S.tally.port}. I’ll remember it. Click Accept.`:st.id==='port'?`Type ${S.tally.port} here. That’s the port from Tally.`:st.id==='upload'?st.say:LINES[st.id]||st.say;
@@ -60,5 +60,5 @@ function heardHandsFree(q){                      // ignores talk that is not for
 }
 function answer(q){
   const id=S.run;S.chat.push({me:1,t:q});track('Asked: '+q);S.thinking=true;Pal.react('think',900);drawAI();
-  wait(650).then(()=>{if(id!==S.run)return;S.thinking=false;const[a,m]=talk(q);S.chat.push({t:a});Pal.react(m,2600);lastSaid=stepKey(nextStep());Voice.say(a,false,m);render();});
+  wait(650).then(()=>{if(id!==S.run)return;S.thinking=false;const[a,m]=talk(q);S.chat.push({t:a,step:stepKey(nextStep())});Pal.react(m,2600);lastSaid=stepKey(nextStep());Voice.say(a,false,m);render();});
 }

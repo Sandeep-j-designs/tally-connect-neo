@@ -1,0 +1,11 @@
+/* AI Accountant inside the browser window, and Tally's Day Book when a voucher arrives */
+.appframe{flex:1;min-height:0;width:100%;border:0;background:#fff}
+
+.tdb{position:absolute;display:flex;flex-direction:column;background:#fff;border:1px solid #1d3f7c;font:12px/1.4 'Open Sans',sans-serif;color:#000}
+.tdb-h{display:flex;gap:16px;align-items:center;padding:4px 8px;background:#1d3f7c;color:#fff}
+.tdb-h span:last-child{margin-left:auto}
+.tdb table{width:100%;border-collapse:collapse}
+.tdb th{text-align:left;font-weight:600;padding:4px 8px;border-bottom:1px solid #1d3f7c;background:#E0EEFB}
+.tdb td{padding:4px 8px;background:#FDC53A;font-weight:600}
+.tdb .r{text-align:right}
+.tdb p{margin:auto 0 0;padding:4px 8px;font-size:11px;color:#1d3f7c;border-top:1px solid #E0EEFB}

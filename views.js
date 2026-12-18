@@ -31,7 +31,7 @@ function stepPane(i){
   if(i===2) return S.con.saved&&t.running
     ?`<div class="okbox"><i>${ic('check')}</i><div><div class="b">Tally Prime Detected on this machine</div><div class="sm">Gateway Server is running and accepting connections</div></div></div>`
     :`<div class="sect row" style="justify-content:flex-start"><span class="tile">${ic('refresh-cw',20)}</span><div><div class="b">${t.running?'Waiting for the connector to reach Tally':'Waiting for Tally Prime to open'}</div><div class="sm mut">This updates by itself.</div></div></div>`;
-  if(i===3) return `<div style="display:flex;flex-direction:column;gap:12px">${coRow('Sample Traders',true)}${coRow('Sample Foods',true)}${coRow('Demo Retail',true)}${t.company?coRow(CO,S.connected):''}</div>
+  if(i===3) return `<div style="display:flex;flex-direction:column;gap:12px">${t.company?coRow(CO,S.connected):'<div class="sm mut">No company is open in Tally yet.</div>'}</div>
     <div class="foot mut">Don't see your company? Open it in Gateway of Tally, and add to startup companies</div>`;
   return syncHTML();
 }
@@ -43,7 +43,7 @@ function syncHTML(){
   <div class="sect" style="padding:18px 16px;display:flex;flex-direction:column;gap:14px">
   <div class="stages">${['Preparing','Masters','Vouchers','Done'].map((n,i)=>{const d=done||i<y.phase||(i===0&&y.phase>=0);return `<div class="${d?'d':i===Math.max(1,y.phase)?'c':''}">${n}<span>${d?ic('check',12):''}</span></div>`;}).join('')}</div>
   <div class="prog"><i style="width:${pct}%"></i></div>
-  <div class="row sm mut"><span>${pct>10?'Masters '+m+'%':'Masters queued'}</span><span>${pct>55?'Vouchers '+v+'%':'Vouchers queued'}</span></div>
+  <div class="row sm mut"><span>${pct>10?'Masters '+m+'%':'Masters queued'}</span><span>${y.read?y.read.toLocaleString('en-IN')+' vouchers read, '+y.size.toLocaleString('en-IN')+' per request':pct>55?'Vouchers '+v+'%':'Vouchers queued'}</span></div>
   ${done?`<div class="pend" style="border-style:solid"><div class="row" style="justify-content:flex-start;gap:14px"><span class="ok-dot" style="background:var(--okbg);color:var(--ok)">${ic('check')}</span><div><div class="b">Your workspace is ready.</div><div class="mut sm">Your chart of accounts, vendors, customers, and vouchers are loaded.</div></div></div>
       <button class="btn" style="width:100%;margin:14px 0 8px" data-a="enter" data-g="web-enter">${ic('arrow-right')}Enter AI Accountant</button><div class="mut sm" style="text-align:center">Voucher sync is complete.</div></div>`
   :`<div class="pend"><div class="row"><span class="row b" style="justify-content:flex-start;color:var(--fg)">${ic('clock-3')}${lost?'Sync paused':y.paused?'Sync paused':y.phase<0?'Sync is queued':'Preparing your workspace'}</span>
@@ -68,7 +68,7 @@ function setupHTML(){
 const SETUP_SIDE=[['AI Accountant','settings'],['GST','file'],['Tax & Compliance','file-check']];
 
 function webHTML(){
-  const page=S.page==='signup'||S.page==='login'?authHTML():S.page==='welcome'?welcomeHTML():S.page==='setup'?appShell(setupHTML(),SETUP_SIDE,0,'Set up Tally'):S.page==='bill'&&cur()?v2Shell(billHTML(),true):v2Shell(workbenchHTML(S.page==='desk'?'voucher':'module'));
+  const page=S.page==='signup'||S.page==='login'?authHTML():S.page==='welcome'?welcomeHTML():S.page==='setup'?appShell(setupHTML(),SETUP_SIDE,0,'Set up Tally'):S.page==='app'?appHTML():'';
   let over='';
   if(S.downloaded&&!S.installed&&S.install<0) over+=`<div class="dl"><div class="row" style="justify-content:flex-start"><span class="tile">${ic('file-text',20)}</span><div><div class="b">AI_Accountant_Connector.exe</div><div class="sm mut">12 MB · Done</div></div></div><button class="btn" style="margin-top:10px;width:100%" data-a="openFile" data-g="open-file">Open file</button></div>`;
   if(S.voucherModal){const bad=!(+S.vouchers>=100&&+S.vouchers<=5000);
@@ -76,8 +76,8 @@ function webHTML(){
     <div class="b" style="margin:14px 0 6px">Vouchers per request</div><input id="vou" type="number" value="${esc(S.vouchers)}" style="width:190px"><div class="mut sm" style="margin-top:6px">Enter a value from 100 to 5,000.</div>
     <div class="row" style="justify-content:flex-end;margin-top:18px"><button class="btn o" data-a="vBack">Back</button><button class="btn" id="vgo" data-a="startSync" data-g="web-start" ${bad?'disabled':''}>Connect and start sync</button></div></div></div></div>`;}
   if(S.upload)over+=uploadHTML();if(S.a2t)over+=a2tHTML();
-  const path={dash:'workbench',desk:'workbench?view=vouchers',login:'login',signup:'sign-up',welcome:'welcome',bill:'vouchers/'+(cur()?cur().id:'')}[S.page]||'get-started',
-    title={dash:'Workbench',desk:'Workbench',login:'Log in',signup:'Sign up',welcome:'Set up',bill:'Review bill'}[S.page]||'Get started';
+  const path={app:'workbench',dash:'workbench',desk:'workbench?view=vouchers',login:'login',signup:'sign-up',welcome:'welcome',bill:'vouchers/'+(cur()?cur().id:'')}[S.page]||'get-started',
+    title={app:'Workbench',dash:'Workbench',desk:'Workbench',login:'Log in',signup:'Sign up',welcome:'Set up',bill:'Review bill'}[S.page]||'Get started';
   return `<div class="tbar chrome"><span class="ctab"><img src="assets/aia-mark.png" alt="" width="16" height="16"><span>${title} · AI Accountant</span>${ic('x',12)}</span><span class="cplus" aria-hidden="true">${ic('plus',16)}</span>${winCtl('web','Chrome')}</div>
   <div class="ctool" aria-hidden="true"><span class="cnav">${ic('arrow-left',16)}${ic('arrow-right',16)}${ic('refresh-cw',15)}</span><span class="omni">${ic('sliders-horizontal',14)}<span><b>app.uat.korefi.io</b>/${path}</span>${ic('star',15)}</span><span class="cprof">${esc((S.ob.name||'A')[0].toUpperCase())}</span>${ic('ellipsis-vertical',16)}</div>
   <div style="flex:1;min-height:0;display:flex;flex-direction:column;position:relative">${page}${over}</div>`;
@@ -89,7 +89,7 @@ function instHTML(){
   return `<div class="body inst"><div class="inst-h"><span class="inst-ico">${LOGO_B}</span><div><b>AI Accountant Connector</b><small>Version 1.2.60</small></div></div>
   <div><div class="inst-s"><span>${step}…</span><span>${p}%</span></div><div class="prog"><i style="width:${p}%"></i></div></div><p class="inst-n">There’s nothing to choose. The connector opens by itself when it’s ready.</p></div>`;
 }
-/* The connector: AI Accountant's own desktop app, so it wears V2's type and colours. Same two screens and controls as before. */
+/* The connector: a first install, so nothing syncs until the company is connected from the browser. AI Accountant's own desktop app, so it wears V2's type and colours. Same two screens and controls as before. */
 function conHTML(){
   const t=S.tally,c=S.con,live=c.saved&&t.running;
   if(c.signing) return `<div class="body cx"><div class="cx-login"><span class="cx-mark">${LOGO_B}</span><h2>Signing you in</h2><p>Using the account you’re signed in with in your browser.</p><span class="cx-field">${esc(myEmail())}</span><span class="cx-busy">${ic('loader-circle',16,'spin')}Checking your account…</span></div></div>`;
@@ -107,7 +107,7 @@ function conHTML(){
     const run=S.sync&&S.sync.phase<4;
     main=`<header class="cx-h"><div><h2>Connection status</h2><p>Companies open in Tally, and whether they sync with AI Accountant.</p></div>${state(live,'Tally connected','Tally disconnected')}</header>
     <div class="cx-tools"><span class="cx-search">${ic('search',14)}<input placeholder="Search companies" aria-label="Search companies"></span><button class="btn o cbtn">${ic('refresh-cw',14)}Refresh</button></div>
-    <div class="cx-cols"><section><h3>Syncing with AI Accountant</h3>${card('Demo Retail',live,'11 mins ago')}${card('Sample Traders',live,'15 mins ago')}${S.connected?card(CO,live&&!!t.company,run?'in progress':'just now',run):''}${card('Old Demo Co',false,'—')}</section>
+    <div class="cx-cols"><section><h3>Syncing with AI Accountant</h3>${S.connected?card(CO,live&&!!t.company,run?'in progress':'just now',run):'<p class="cx-empty">Nothing syncs yet. A company shows up here once you connect it from AI Accountant.</p>'}</section>
     <section><h3>Not connected yet</h3>${live&&t.company&&!S.connected?`<div class="cx-co"><div class="cx-co-h"><b>${CO}</b>${state(true,'Open in Tally','')}</div><button class="btn o cbtn" data-a="toWeb">Connect in AI Accountant</button></div>`:'<p class="cx-empty">Open a company in Tally’s Gateway, then connect it from AI Accountant in your browser.</p>'}</section></div>`;
   }
   return `<div class="body cx"><div class="cwrap"><nav class="cside" aria-label="Connector"><div class="cbrand">${LOGO_B}<div><b>AI Accountant</b><small>Tally Connector · v1.2.60</small></div></div>
@@ -129,6 +129,7 @@ function tallyHTML(){
   }
   if(!m&&!t.cfg) [['Demo Retail',212,1],['Demo Retail',268],['Sample Traders',284],['Sample Foods',300]].forEach(([n,y,b])=>o+=ov(20,y,180,17,b?`<b>${n}</b>`:n,'padding-left:6px'));
   if(!m&&!t.cfg&&t.company) o+=ov(20,324,605,18,CO+'<span style="margin-left:auto">1-Apr-27</span>','background:#fff;padding-left:6px');
+  if(!m&&!t.cfg&&S.inTally) o+=dayBook(pos);
   if(m==='help') o+=hs(1176,155,264,18,'data-a="menu" data-v="settings" data-g="tally-settings"');
   if(m==='settings') o+=hs(1033,328,138,18,'data-a="menu" data-v="connectivity" data-g="tally-connectivity"');
   if(m==='connectivity') o+=hs(375,193,544,18,'data-a="cfg" data-g="tally-cs"')+hs(1272,73,20,18,'data-a="esc"');

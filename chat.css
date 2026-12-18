@@ -40,7 +40,7 @@
 .full .obo button:hover{background:var(--acc);border-color:var(--p)}
 .full .obface{left:-56px;top:-6px}
 .full .say.me{padding:8px 16px}.obturn>.say.me{align-self:flex-end}
-#tin .did b,#tin .lrows b{font-weight:400}#tin .lrows .doing b{font-weight:500}.did,.lrows{line-height:20px}.lrows .ck,.did .ck{margin-top:1px}.lrows li,.did{gap:10px!important}
+#tin .did b,#tin .lrows b{font-weight:400}#tin .lrows .doing b{font-weight:500}.did,.lrows{line-height:20px}.lrows .ck,.did .ck{margin-top:1px}.did{gap:10px!important}.lrows li{gap:10px}
 .did+.did{margin-top:-14px}#ai:not(.full) .did+.did{margin-top:-8px}
 .obstep{margin-bottom:-12px!important}#ai:not(.full) .obstep{margin-bottom:-8px!important}
 .full .btn{height:40px;padding:0 18px}.full>header .btn{height:36px;padding:0 14px}

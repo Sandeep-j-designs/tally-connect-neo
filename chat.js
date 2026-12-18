@@ -18,7 +18,7 @@ const bar=p=>`<div class="prog"><i style="width:${p}%"></i></div>`;
 const btns=(...b)=>`<div class="obq">${b.join('')}</div>`;
 function syncCard(){
   const y=S.sync,off=!S.tally.running||!S.tally.company,p=Math.max(0,y.phase<0?0:y.pct),m=Math.min(100,Math.max(0,Math.round((p-10)/45*100))),v=Math.max(0,Math.round((p-55)/45*100)),s=(a,b)=>a>=100?'done':b?'doing':'later';
-  return rowsHTML([[s(p>10?100:0,y.phase>=0),'Getting ready'],[s(m,p>10),'Accounts, vendors and customers'],[s(v,p>55),'Vouchers']])+bar(p)+btns(off?'':`<button class="btn o" data-a="pause">${y.paused?'Resume':'Pause'}</button>`,`<button class="btn o" data-a="cancelSync">Cancel sync</button>`);
+  return rowsHTML([[s(p>10?100:0,y.phase>=0),'Getting ready'],[s(m,p>10),'Accounts, vendors and customers'],[s(v,p>55),'Vouchers',y.read?`${y.read.toLocaleString('en-IN')} read so far, ${y.size.toLocaleString('en-IN')} per request`:'']])+bar(p)+btns(off?'':`<button class="btn o" data-a="pause">${y.paused?'Resume':'Pause'}</button>`,`<button class="btn o" data-a="cancelSync">Cancel sync</button>`);
 }
 function live(st){                                        // [key, small line, heading, body]
   const q=asking(),c=S.con,auto=S.mode==='auto';
@@ -26,14 +26,16 @@ function live(st){                                        // [key, small line, h
   if(c.signing)return['login','',STEPS[1][0],`<p class="obt">I’m signing you in with this browser’s account, ${esc(myEmail())}.</p><p class="say think">Signing in…</p>`];
   if(st.plan===0&&S.downloaded){const i=S.install;
     return['install','',i>=0?'Installing the connector':'Open the file you just downloaded',
-      rowsHTML([['done','Downloaded','AI_Accountant_Connector.exe'],[i>=0?'done':'doing',i>=0?'Opened':'Waiting for you to open it',i>=0?'':'It’s at the top right of your browser. I’ll notice when you open it.'],[i>=0?'doing':'later','Install','',i>=0?bar(i):'']])+(i<0?btns('<button class="btn o" data-a="dlAgain">Download again</button>'):'')];
+      rowsHTML([['done','Downloaded','AI_Accountant_Connector.exe'],[i>=0?'done':'doing',i>=0?'Opened':'Waiting for you to open it',i>=0?'':'It’s at the top right of your browser. I’ll notice when you open it.'],[i>=0?'doing':'later',i>=0?'Installing':'Install',i>=0?i+'% done':'',i>=0?bar(i):'']])+(i<0?btns('<button class="btn o" data-a="dlAgain">Download again</button>'):'')];
   }
   if(q)return['ask'+(q.key||q.id),'',esc(st.ask),btns(`<button class="btn" data-a="grant" data-v="${st.key||st.id}">${st.yes}</button>`,'<button class="btn o" data-a="mode" data-v="manual">I’ll do it</button>')];
   if(st.id==='connect'){const bad=!(+S.vouchers>=100&&+S.vouchers<=5000);
     return['connect','',STEPS[3][0],`<p class="obt">I can see this company in Tally. Shall I connect it?</p><div class="cocard"><div class="coname">${ic('building-2',18)}<div><b>${CO}</b><small>Open in Tally</small></div></div><label for="vou">Vouchers per request</label><input id="vou" type="number" inputmode="numeric" value="${esc(S.vouchers)}" aria-describedby="vouH"><small id="vouH">From 100 to 5,000. Choose fewer if Tally feels slow.</small></div>${btns(`<button class="btn" id="vgo" data-a="startSync" data-g="web-start" ${bad?'disabled':''}>Connect and start sync</button>`,'<button class="btn o" data-a="otherCo">Another company</button>')}`];}
   if(S.sync&&S.sync.phase<4){const off=!st.wait;
     return['sync'+(off?st.id:''),'',off?line(st):S.sync.paused?'The sync is paused':S.sync.phase<0?'Waiting for another sync to finish':STEPS[4][0],(off||S.sync.paused?'':`<p class="obt">${S.sync.phase<0?'Yours starts by itself after that.':'Keep Tally open. I’ll tell you here when it’s done.'}</p>`)+syncCard()];}
-  if(st.done)return['done','',esc(st.say),billNote(st)];
+  if(st.id==='enter'){const r=SYNC_RESULT;
+    return['enter','Your books are in.','Here’s what I learnt from your books',rowsHTML([['done',`${r.suppliers} suppliers, ${r.customers} customers, ${r.ledgers} ledgers`],['done',`${readCount().toLocaleString('en-IN')} vouchers`,`${r.from} to ${r.to}`+(S.sync.requests?`, read in ${S.sync.requests} request${S.sync.requests>1?'s':''} of ${S.sync.size.toLocaleString('en-IN')}`:'')],['done','GST',r.gst]])+'<p class="obt">Next, your first bill. It’s waiting for you on the Workbench.</p>'+btns(`<button class="btn xl" data-a="enter" data-g="web-enter">Open AI Accountant${ic('arrow-right',16)}</button>`)];}
+  if(st.done)return['done','',esc(st.say),''];
   if(st.wait)return['w'+st.plan+st.say,'',esc(st.say),'<p class="say think">Working…</p>'];
   if(auto&&!st.user&&S.paused)return['paused'+st.plan,'',S.stopped?'I’ve stopped':'You took over, so I’ve stopped','<p class="obt">Nothing else will change in Tally until you say so.</p>'+btns('<button class="btn" data-a="drvGo">Let Neo continue</button>','<button class="btn o" data-a="drvMine">I’ll finish it</button>')];
   if(auto&&!st.user)return['auto'+st.plan,'',AUTO[st.plan]||esc(st.say),'<p class="say think">Working…</p>'];
@@ -41,12 +43,13 @@ function live(st){                                        // [key, small line, h
 }
 
 /* ---------- the thread ---------- */
-const FACE=()=>`<div class="nhd"><span class="obface">${palSVG()}</span><b>${NAME}</b><span class="nhd-st"></span></div>`;
+/* only the live turn carries Neo's status; an earlier reply just says who spoke */
+const FACE=(live=true)=>`<div class="nhd"><span class="obface">${palSVG()}</span><b>${NAME}</b>${live?'<span class="nhd-st"></span>':''}</div>`;
 /* one Neo turn in V2's shape: what Neo says, then a card when there is something to answer or choose; buttons end the card */
 const OBQ=/<div class="obq">[\s\S]*?<\/div>/g;
-function neoTurn(lead,h,body){
+function neoTurn(lead,h,body,said=''){        // said: Neo's answer to a question asked mid-step, before the step picks up again
   const acts=(body.match(OBQ)||[]).join(''),rest=body.replace(OBQ,'');
-  return FACE()+(lead?`<p class="obt oblead">${lead}</p>`:'')+(acts||/class="(obo|cocard|obf)"/.test(rest)
+  return FACE()+said+(lead?`<p class="obt oblead">${lead}</p>`:'')+(acts||/class="(obo|cocard|obf|lrows)"/.test(rest)   // steps get the card even with nothing to click
     ?`<div class="nask"><h3 class="obh">${h}</h3>${rest}${acts}</div>`:`<p class="obh">${h}</p>${rest}`);
 }
 /* finished steps fold into V2's one-line work log; it opens to show each step */
@@ -60,9 +63,12 @@ function thread(st){
     add('q'+i+(now?'now':''),now?neoTurn(a,q,qa+s.ui(o))
       :`<p class="obt">${a} ${q}</p>${qa}<div class="obsaid">${S.downloaded?'':`<button class="link" data-a="obBack" data-v="${i}" aria-label="Change answer: ${esc(s.said(o))}">Change</button>`}<div class="say me">${esc(s.said(o))}</div></div>`,now?'turn now':'turn');
   }
+  /* Neo's latest replies open the live turn, under Neo's head, when that turn follows straight after them */
+  const into=S.mode&&!S.confirm&&!(S.thinking&&S.settling)&&!tallyShut()&&!(st.id==='port'&&S.con.tested===false),tail=[];
+  if(into)for(let i=S.chat.length-1;i>=0&&S.chat[i].step===stepKey(st);i--)tail.unshift(S.chat[i]);   // only answers given during this step
   if(!asksNow()){let run=[];const flush=()=>{if(run.length)add('log'+run[0][1],logHTML(run.map(r=>r[0])),'turn');run=[];};
-    S.chat.forEach((m,i)=>{if(m.ok)return run.push([m,i]);flush();
-      add('c'+i,m.list?`<div class="ncard"><h3>${esc(m.t)}</h3>${rowsHTML(m.list.map(x=>['done',esc(x)]))}</div>`:`<div class="say ${m.me?'me':''}">${esc(m.t)}</div>`,'turn');});flush();}
+    S.chat.forEach((m,i)=>{if(tail.includes(m))return;if(m.ok)return run.push([m,i]);flush();
+      add('c'+i,m.list?`<div class="ncard"><h3>${esc(m.t)}</h3>${rowsHTML(m.list.map(x=>['done',esc(x)]))}</div>`:m.me?`<div class="say me">${esc(m.t)}</div>`:FACE(false)+`<div class="say">${esc(m.t)}</div>`,'turn');});flush();}
   if(!S.mode)return L;
   if(S.heard&&Voice.hands)add('heard',`<p class="mut sm">I heard “${esc(S.heard)}”, but that’s not something I can do.</p>`);
   if(S.confirm)add('cf','<div class="cf"><button class="btn" data-a="cYes">Yes</button><button class="btn o" data-a="cNo">No</button></div>');
@@ -70,7 +76,7 @@ function thread(st){
   if(tallyShut())add('shut',shutHTML(),'turn now');
   if(st.id==='port'&&S.con.tested===false){add('ports',portsHTML(),'turn now');return L;}
   const[k,a,h,b]=live(st),sub=setupAt()===2?partsHTML():'';
-  add('live-'+k,neoTurn(a,h,(st.id==='reopen'&&!asking()&&S.mode==='manual'?btns('<button class="btn" data-a="goTally">Open Tally</button>'):'')+b+sub),'turn now');
+  add('live-'+k,neoTurn(a,h,(st.id==='reopen'&&!asking()&&S.mode==='manual'?btns('<button class="btn" data-a="goTally">Open Tally</button>'):'')+b+sub,tail.map(m=>`<div class="say">${esc(m.t)}</div>`).join('')),'turn now');
   return L;
 }
 /* change only what changed, so nothing replays, jumps or loses the cursor */
@@ -95,12 +101,11 @@ function toEnd(jump){requestAnimationFrame(()=>{const t=$('#thread'),hd=AI.query
 
 /* ---------- where the chat sits ---------- */
 function stage(){                                         // before the windows are drawn
-  if(inChat()&&S.chatSetup&&S.mode&&billsOn()){S.page='dash';track('Chat moved to the side of the product');}
   afterTally(nextStep());
 }
 function mount(){                                         // the chat is a part of the browser window
-  const web=$('#w-web'),host=web&&(inChat()||S.mode)?web:$('#dock'),moved=AI.parentNode!==host;if(moved)host.append(AI);
-  const next=!!web&&beside(),full=inChat()&&!next,slid=AI.classList.contains('full')!==full;AI.classList.toggle('full',full);AI.classList.toggle('zbeside',next);AI.classList.toggle('zsetup',inChat());if(web)web.classList.toggle('sided',host===web&&!full&&!next);
+  const web=$('#w-web'),host=web&&(inChat()||S.mode)?web:$('#dock'),moved=AI.parentNode!==host,app=S.page==='app';if(moved)host.append(AI);AI.style.display=app?'none':'';   // in the product, Neo is the product's own
+  const next=!!web&&beside(),full=inChat()&&!next,slid=AI.classList.contains('full')!==full;AI.classList.toggle('full',full);AI.classList.toggle('zbeside',next);AI.classList.toggle('zsetup',inChat());if(web)web.classList.toggle('sided',host===web&&!full&&!next&&!app);
   if(slid&&!moved&&!calm())setTimeout(()=>toEnd(true),480);
   return moved||slid;
 }
